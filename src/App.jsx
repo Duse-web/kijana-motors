@@ -1,16 +1,19 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 const LOGO_URL = '/Kijana%20Motors%20Sports%20Car%20Logo.png';
 
 const PAINTS = [
-  { name: 'Obsidian Black', hex: '#1e242c', tint: '#4b556355', extra: 0 },
-  { name: 'Glacier Silver', hex: '#cbd5e1', tint: '#94a3b855', extra: 3000000 },
-  { name: 'Kijana Cobalt', hex: '#2563eb', tint: '#2563eb66', extra: 5500000 },
-  { name: 'Crimson Track', hex: '#dc2626', tint: '#dc262666', extra: 8000000 },
+  { name: 'Obsidian Black', hex: '#1e242c', tint: 'rgba(30, 36, 44, 0.35)', extra: 0 },
+  { name: 'Glacier Silver', hex: '#cbd5e1', tint: 'rgba(148, 163, 184, 0.35)', extra: 3000000 },
+  { name: 'Kijana Cobalt', hex: '#2563eb', tint: 'rgba(37, 99, 235, 0.42)', extra: 5500000 },
+  { name: 'Crimson Track', hex: '#dc2626', tint: 'rgba(220, 38, 38, 0.42)', extra: 8000000 },
 ];
 
 const FALLBACK_IMAGE =
   'https://images.unsplash.com/photo-1585503418537-88331351ad99?w=900&auto=format&fit=crop&q=80&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D';
+
+const CABIN_FALLBACK =
+  'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=900&auto=format&fit=crop&q=80';
 
 const VEHICLES = [
   {
@@ -24,6 +27,18 @@ const VEHICLES = [
     tag: 'Zero Emissions',
     image:
       'https://images.unsplash.com/photo-1565043666747-69f6646db940?w=900&auto=format&fit=crop&q=80&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+    altImage: CABIN_FALLBACK,
+    angles: [
+      { label: 'Front 3/4', url: 'https://images.unsplash.com/photo-1565043666747-69f6646db940?w=900&auto=format&fit=crop&q=80' },
+      { label: 'Profile', url: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=900&auto=format&fit=crop&q=80' },
+      { label: 'Cabin', url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&auto=format&fit=crop&q=80' },
+      { label: 'Rear', url: 'https://images.unsplash.com/photo-1542362567-b07e54358753?w=900&auto=format&fit=crop&q=80' },
+    ],
+    hotspots: [
+      { id: 1, x: 26, y: 58, title: 'Matrix LEDs', desc: 'Adaptive high-beam optics with signature DRL strip.' },
+      { id: 2, x: 54, y: 36, title: 'Panoramic Roof', desc: 'UV-tinted acoustic glass spanning front to rear.' },
+      { id: 3, x: 74, y: 68, title: 'Aero Wheels', desc: '20-inch forged alloys tuned to cut drag by 6%.' },
+    ],
   },
   {
     id: 'atlas-x',
@@ -36,6 +51,18 @@ const VEHICLES = [
     tag: 'All-Wheel Drive',
     image:
       'https://images.unsplash.com/photo-1771396095734-5c79bd6672d5?w=900&auto=format&fit=crop&q=80&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+    altImage: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=900&auto=format&fit=crop&q=80',
+    angles: [
+      { label: 'Front 3/4', url: 'https://images.unsplash.com/photo-1771396095734-5c79bd6672d5?w=900&auto=format&fit=crop&q=80' },
+      { label: 'Profile', url: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?w=900&auto=format&fit=crop&q=80' },
+      { label: 'Cabin', url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&auto=format&fit=crop&q=80' },
+      { label: 'Rear', url: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?w=900&auto=format&fit=crop&q=80' },
+    ],
+    hotspots: [
+      { id: 1, x: 24, y: 52, title: 'Trail Optics', desc: 'High-clearance LED fog array for all-weather runs.' },
+      { id: 2, x: 52, y: 34, title: 'Roof Rack Ready', desc: 'Integrated rails rated for touring cargo.' },
+      { id: 3, x: 76, y: 66, title: 'Air Suspension', desc: 'Self-leveling dampers across rough tarmac.' },
+    ],
   },
   {
     id: 'gt-viper',
@@ -48,6 +75,18 @@ const VEHICLES = [
     tag: 'Track Tuned',
     image:
       'https://images.unsplash.com/photo-1570761511122-dd6342842496?w=900&auto=format&fit=crop&q=80&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+    altImage: 'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=900&auto=format&fit=crop&q=80',
+    angles: [
+      { label: 'Front 3/4', url: 'https://images.unsplash.com/photo-1570761511122-dd6342842496?w=900&auto=format&fit=crop&q=80' },
+      { label: 'Profile', url: 'https://images.unsplash.com/photo-1544636331-e26879cd4d9b?w=900&auto=format&fit=crop&q=80' },
+      { label: 'Cabin', url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&auto=format&fit=crop&q=80' },
+      { label: 'Rear', url: 'https://images.unsplash.com/photo-1542362567-b07e54358753?w=900&auto=format&fit=crop&q=80' },
+    ],
+    hotspots: [
+      { id: 1, x: 28, y: 60, title: 'Carbon Splitter', desc: 'Front downforce lip sculpted in wind tunnels.' },
+      { id: 2, x: 56, y: 40, title: 'Bucket Cockpit', desc: 'Alcantara bolstered seats with head-up display.' },
+      { id: 3, x: 75, y: 64, title: 'Ceramic Brakes', desc: '6-piston calipers with fade-free stopping.' },
+    ],
   },
   {
     id: 'pulse-compact',
@@ -60,6 +99,39 @@ const VEHICLES = [
     tag: 'City Optimized',
     image:
       'https://images.unsplash.com/photo-1709620435533-56483034bdd4?w=900&auto=format&fit=crop&q=80&ixlib=rb-4.1.0&ixid=NHwxMjA3fDA%3D',
+    altImage: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=900&auto=format&fit=crop&q=80',
+    angles: [
+      { label: 'Front 3/4', url: 'https://images.unsplash.com/photo-1709620435533-56483034bdd4?w=900&auto=format&fit=crop&q=80' },
+      { label: 'Profile', url: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?w=900&auto=format&fit=crop&q=80' },
+      { label: 'Cabin', url: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&auto=format&fit=crop&q=80' },
+      { label: 'Rear', url: 'https://images.unsplash.com/photo-1542362567-b07e54358753?w=900&auto=format&fit=crop&q=80' },
+    ],
+    hotspots: [
+      { id: 1, x: 28, y: 56, title: 'Compact Turning', desc: 'Tight 9.8 m turning circle built for town traffic.' },
+      { id: 2, x: 54, y: 38, title: 'Fast Charge Port', desc: '10–80% replenishment in under 28 minutes.' },
+      { id: 3, x: 72, y: 66, title: 'Regen Braking', desc: 'One-pedal urban driving maximizes range.' },
+    ],
+  },
+];
+
+const BENTO_TILES = [
+  {
+    title: 'Cabin Craft',
+    sub: 'Minimalist acoustic interior with soft-touch stitched trim.',
+    image: 'https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=900&auto=format&fit=crop&q=80',
+    span: 'bento-wide',
+  },
+  {
+    title: 'Charge & Range',
+    sub: 'High-efficiency thermal management built for warm climates.',
+    image: 'https://images.unsplash.com/photo-1593941707882-a5bba14938c7?w=800&auto=format&fit=crop&q=80',
+    span: '',
+  },
+  {
+    title: 'Aero Silhouette',
+    sub: 'Flush door handles and sculpted body lines reduce wind noise.',
+    image: 'https://images.unsplash.com/photo-1542362567-b07e54358753?w=800&auto=format&fit=crop&q=80',
+    span: '',
   },
 ];
 
@@ -75,6 +147,13 @@ export default function App() {
   const [compareIds, setCompareIds] = useState([]);
   const [showCompare, setShowCompare] = useState(false);
 
+  // Visual feature states
+  const [angleIndex, setAngleIndex] = useState(0);
+  const [activeHotspot, setActiveHotspot] = useState(null);
+  const [splitPos, setSplitPos] = useState(52);
+  const [showHotspots, setShowHotspots] = useState(true);
+  const [scrollPct, setScrollPct] = useState(0);
+
   // Payment estimator state
   const [downPayment, setDownPayment] = useState(37000000);
   const [termMonths, setTermMonths] = useState(60);
@@ -82,6 +161,23 @@ export default function App() {
   // Test drive modal state
   const [showBooking, setShowBooking] = useState(false);
   const [booked, setBooked] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const doc = document.documentElement;
+      const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+      setScrollPct(Math.min(100, Math.max(0, (window.scrollY / max) * 100)));
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const selectVehicle = (car) => {
+    setSelectedCar(car);
+    setAngleIndex(0);
+    setActiveHotspot(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const filteredVehicles =
     activeCategory === 'All'
@@ -106,25 +202,39 @@ export default function App() {
   };
 
   const comparedCars = VEHICLES.filter((v) => compareIds.includes(v.id));
+  const currentAngle = selectedCar.angles[angleIndex] || selectedCar.angles[0];
 
   const handleBooking = (e) => {
     e.preventDefault();
     setBooked(true);
   };
 
+  const handleCardMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = ((e.clientX - rect.left) / rect.width - 0.5) * 8;
+    const y = ((e.clientY - rect.top) / rect.height - 0.5) * 8;
+    e.currentTarget.style.setProperty('--px', `${x}px`);
+    e.currentTarget.style.setProperty('--py', `${y}px`);
+  };
+
+  const resetCardMove = (e) => {
+    e.currentTarget.style.setProperty('--px', '0px');
+    e.currentTarget.style.setProperty('--py', '0px');
+  };
+
   return (
     <div className="app">
+      {/* Scroll progress indicator */}
+      <div className="scroll-progress" style={{ width: `${scrollPct}%` }} />
+
       <header className="nav">
         <div className="brand">
-          <img
-            src={LOGO_URL}
-            alt="Kijana Motors logo"
-            className="brand-logo"
-          />
+          <img src={LOGO_URL} alt="Kijana Motors logo" className="brand-logo" />
           <span>KIJANA MOTORS</span>
         </div>
         <nav className="nav-links">
           <a href="#showroom">Showroom</a>
+          <a href="#gallery">Craft</a>
           <a href="#finance">Financing</a>
           <button
             className="btn btn-primary"
@@ -138,15 +248,14 @@ export default function App() {
         </nav>
       </header>
 
-      {/* Hero / Live Finish Customizer */}
+      {/* Hero / Live Finish Customizer with Ambient Underglow, Turntable, Split Wipe & Hotspots */}
       <section className="hero">
         <div>
           <span className="eyebrow">2027 Lineup Now Open</span>
           <h1>Built for the Future of Mobility.</h1>
           <p className="hero-sub">
-            Customize your Kijana finish live, compare technical specs
-            side-by-side, and estimate your monthly payment before visiting a
-            showroom.
+            Scrub across studio angles, compare stock vs. custom finishes with
+            the live wipe slider, and inspect key specs right on the vehicle.
           </p>
           <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
             <a
@@ -170,18 +279,136 @@ export default function App() {
 
         <div
           className="showcase-card"
-          style={{ '--car-tint': selectedPaint.tint }}
+          style={{
+            '--car-tint': selectedPaint.tint,
+            '--ambient': selectedPaint.hex,
+          }}
         >
-          <span className="showcase-badge">{selectedCar.tag}</span>
+          <div className="showcase-top">
+            <span className="showcase-badge">{selectedCar.tag}</span>
+            <button
+              className="mini-toggle"
+              onClick={() => {
+                setShowHotspots((prev) => !prev);
+                setActiveHotspot(null);
+              }}
+            >
+              {showHotspots ? 'Hide Pins' : 'Show Pins'}
+            </button>
+          </div>
 
+          {/* Split-Screen Paint Wipe + Hotspots */}
           <div className="showcase-img-wrap">
+            {/* Base Stock Image */}
             <img
-              src={selectedCar.image}
-              alt={selectedCar.name}
+              src={currentAngle.url}
+              alt={`${selectedCar.name} ${currentAngle.label}`}
               className="showcase-img"
               onError={(e) => {
                 e.currentTarget.src = FALLBACK_IMAGE;
               }}
+            />
+
+            {/* Right-side Tinted Spec Layer clipped by splitPos */}
+            <div
+              className="wipe-overlay"
+              style={{
+                clipPath: `inset(0 0 0 ${splitPos}%)`,
+              }}
+            >
+              <img
+                src={currentAngle.url}
+                alt=""
+                className="showcase-img"
+                onError={(e) => {
+                  e.currentTarget.src = FALLBACK_IMAGE;
+                }}
+              />
+              <div className="wipe-tint" />
+            </div>
+
+            <span className="wipe-label left">Stock</span>
+            <span className="wipe-label right">{selectedPaint.name}</span>
+
+            <div
+              className="wipe-divider"
+              style={{ left: `${splitPos}%` }}
+            >
+              <span className="wipe-knob">↔</span>
+            </div>
+
+            <input
+              type="range"
+              min="5"
+              max="95"
+              value={splitPos}
+              onChange={(e) => setSplitPos(Number(e.target.value))}
+              className="wipe-range"
+              aria-label="Compare stock finish and selected paint"
+            />
+
+            {/* Hotspot Pins */}
+            {showHotspots &&
+              angleIndex === 0 &&
+              selectedCar.hotspots.map((spot) => (
+                <div
+                  key={spot.id}
+                  className="hotspot-wrap"
+                  style={{ left: `${spot.x}%`, top: `${spot.y}%` }}
+                >
+                  <button
+                    className={`hotspot-pin ${
+                      activeHotspot?.id === spot.id ? 'active' : ''
+                    }`}
+                    onClick={() =>
+                      setActiveHotspot(
+                        activeHotspot?.id === spot.id ? null : spot
+                      )
+                    }
+                    aria-label={spot.title}
+                  >
+                    {spot.id}
+                  </button>
+                </div>
+              ))}
+
+            {showHotspots && activeHotspot && (
+              <div className="hotspot-callout">
+                <strong>{activeHotspot.title}</strong>
+                <span>{activeHotspot.desc}</span>
+              </div>
+            )}
+          </div>
+
+          {/* Turntable / Angle Scrubber */}
+          <div className="turntable-bar">
+            <div className="angle-pills">
+              {selectedCar.angles.map((ang, idx) => (
+                <button
+                  key={ang.label}
+                  className={`angle-pill ${angleIndex === idx ? 'active' : ''}`}
+                  onClick={() => {
+                    setAngleIndex(idx);
+                    if (idx !== 0) setActiveHotspot(null);
+                  }}
+                >
+                  {ang.label}
+                </button>
+              ))}
+            </div>
+            <input
+              type="range"
+              min="0"
+              max={selectedCar.angles.length - 1}
+              step="1"
+              value={angleIndex}
+              onChange={(e) => {
+                const next = Number(e.target.value);
+                setAngleIndex(next);
+                if (next !== 0) setActiveHotspot(null);
+              }}
+              className="turntable-slider"
+              aria-label="Scrub camera angle"
             />
           </div>
 
@@ -236,7 +463,7 @@ export default function App() {
         </div>
       </section>
 
-      {/* Filterable Showroom */}
+      {/* Filterable Showroom with Hover Parallax & Dual-Frame Swap */}
       <section className="section" id="showroom">
         <div className="section-header">
           <div>
@@ -260,13 +487,27 @@ export default function App() {
           {filteredVehicles.map((car) => {
             const isComparing = compareIds.includes(car.id);
             return (
-              <article className="card" key={car.id}>
+              <article
+                className="card"
+                key={car.id}
+                onMouseMove={handleCardMove}
+                onMouseLeave={resetCardMove}
+              >
                 <div>
                   <div className="card-img-wrap">
                     <img
                       src={car.image}
                       alt={car.name}
-                      className="card-img"
+                      className="card-img primary"
+                      loading="lazy"
+                      onError={(e) => {
+                        e.currentTarget.src = FALLBACK_IMAGE;
+                      }}
+                    />
+                    <img
+                      src={car.altImage}
+                      alt=""
+                      className="card-img secondary"
                       loading="lazy"
                       onError={(e) => {
                         e.currentTarget.src = FALLBACK_IMAGE;
@@ -292,10 +533,7 @@ export default function App() {
                   <div className="card-actions">
                     <button
                       className="btn"
-                      onClick={() => {
-                        setSelectedCar(car);
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
+                      onClick={() => selectVehicle(car)}
                     >
                       Configure
                     </button>
@@ -310,6 +548,28 @@ export default function App() {
               </article>
             );
           })}
+        </div>
+      </section>
+
+      {/* Editorial Bento Strip */}
+      <section className="section" id="gallery">
+        <div className="section-header">
+          <div>
+            <span className="eyebrow">Design & Craft</span>
+            <h2 style={{ margin: '6px 0 0' }}>Inside the Showroom</h2>
+          </div>
+        </div>
+
+        <div className="bento-grid">
+          {BENTO_TILES.map((tile) => (
+            <figure className={`bento-card ${tile.span}`} key={tile.title}>
+              <img src={tile.image} alt={tile.title} loading="lazy" />
+              <figcaption>
+                <strong>{tile.title}</strong>
+                <span>{tile.sub}</span>
+              </figcaption>
+            </figure>
+          ))}
         </div>
       </section>
 
