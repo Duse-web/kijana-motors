@@ -2,9 +2,9 @@ import { useState } from 'react';
 
 const PAINTS = [
   { name: 'Obsidian Black', hex: '#1e242c', tint: '#4b556355', extra: 0 },
-  { name: 'Glacier Silver', hex: '#cbd5e1', tint: '#94a3b855', extra: 800 },
-  { name: 'Kijana Cobalt', hex: '#2563eb', tint: '#2563eb66', extra: 1500 },
-  { name: 'Crimson Track', hex: '#dc2626', tint: '#dc262666', extra: 2200 },
+  { name: 'Glacier Silver', hex: '#cbd5e1', tint: '#94a3b855', extra: 3000000 },
+  { name: 'Kijana Cobalt', hex: '#2563eb', tint: '#2563eb66', extra: 5500000 },
+  { name: 'Crimson Track', hex: '#dc2626', tint: '#dc262666', extra: 8000000 },
 ];
 
 const FALLBACK_IMAGE =
@@ -15,7 +15,7 @@ const VEHICLES = [
     id: 'stratos-ev',
     name: 'Kijana Stratos EV',
     category: 'Electric',
-    price: 54900,
+    price: 203000000,
     power: '480 hp',
     zeroToHundred: '3.6 s',
     range: '580 km',
@@ -27,7 +27,7 @@ const VEHICLES = [
     id: 'atlas-x',
     name: 'Kijana Atlas X',
     category: 'SUV',
-    price: 62500,
+    price: 231000000,
     power: '420 hp',
     zeroToHundred: '4.7 s',
     range: '640 km',
@@ -39,7 +39,7 @@ const VEHICLES = [
     id: 'gt-viper',
     name: 'Kijana GT Coupe',
     category: 'Performance',
-    price: 78000,
+    price: 288000000,
     power: '610 hp',
     zeroToHundred: '3.1 s',
     range: '510 km',
@@ -51,7 +51,7 @@ const VEHICLES = [
     id: 'pulse-compact',
     name: 'Kijana Pulse City',
     category: 'Electric',
-    price: 36500,
+    price: 135000000,
     power: '295 hp',
     zeroToHundred: '5.4 s',
     range: '460 km',
@@ -63,6 +63,9 @@ const VEHICLES = [
 
 const CATEGORIES = ['All', 'Electric', 'SUV', 'Performance'];
 
+const formatUgx = (amount) =>
+  `UGX ${Math.round(amount).toLocaleString('en-UG')}`;
+
 export default function App() {
   const [selectedCar, setSelectedCar] = useState(VEHICLES[0]);
   const [selectedPaint, setSelectedPaint] = useState(PAINTS[2]);
@@ -71,7 +74,7 @@ export default function App() {
   const [showCompare, setShowCompare] = useState(false);
 
   // Payment estimator state
-  const [downPayment, setDownPayment] = useState(10000);
+  const [downPayment, setDownPayment] = useState(37000000);
   const [termMonths, setTermMonths] = useState(60);
 
   // Test drive modal state
@@ -186,7 +189,7 @@ export default function App() {
             {selectedPaint.name} (
             {selectedPaint.extra === 0
               ? 'Included'
-              : `+$${selectedPaint.extra.toLocaleString()}`}
+              : `+${formatUgx(selectedPaint.extra)}`}
             )
           </div>
 
@@ -217,7 +220,7 @@ export default function App() {
               <span>0–100 km/h</span>
             </div>
             <div className="stat">
-              <strong>Ugsh{totalPrice.toLocaleString()}</strong>
+              <strong>{formatUgx(totalPrice)}</strong>
               <span>Configured</span>
             </div>
           </div>
@@ -275,7 +278,7 @@ export default function App() {
                       marginBottom: 10,
                     }}
                   >
-                    ${car.price.toLocaleString()}
+                    {formatUgx(car.price)}
                   </div>
                   <div className="card-actions">
                     <button
@@ -319,13 +322,13 @@ export default function App() {
             <div className="slider-group">
               <label>
                 <span>Down Payment</span>
-                <strong>${downPayment.toLocaleString()}</strong>
+                <strong>{formatUgx(downPayment)}</strong>
               </label>
               <input
                 type="range"
                 min="0"
-                max={Math.min(40000, totalPrice)}
-                step="1000"
+                max={Math.min(150000000, totalPrice)}
+                step="1000000"
                 value={downPayment}
                 onChange={(e) => setDownPayment(Number(e.target.value))}
               />
@@ -350,11 +353,11 @@ export default function App() {
           <div className="payment-box">
             <span className="eyebrow">Estimated Monthly</span>
             <div className="payment-figure">
-              ${Math.round(monthlyPayment).toLocaleString()}/mo
+              {formatUgx(monthlyPayment)}/mo
             </div>
             <span style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>
-              Based on an illustrative 6.5% APR after $
-              {downPayment.toLocaleString()} down.
+              Based on an illustrative 6.5% APR after {formatUgx(downPayment)}{' '}
+              down.
             </span>
           </div>
         </div>
@@ -398,8 +401,8 @@ export default function App() {
               <tbody>
                 <tr>
                   <td>Starting Price</td>
-                  <td>${comparedCars[0].price.toLocaleString()}</td>
-                  <td>${comparedCars[1].price.toLocaleString()}</td>
+                  <td>{formatUgx(comparedCars[0].price)}</td>
+                  <td>{formatUgx(comparedCars[1].price)}</td>
                 </tr>
                 <tr>
                   <td>Power Output</td>
