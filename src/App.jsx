@@ -217,7 +217,7 @@ export default function App() {
               <span>0–100 km/h</span>
             </div>
             <div className="stat">
-              <strong>${totalPrice.toLocaleString()}</strong>
+              <strong>Ugsh{totalPrice.toLocaleString()}</strong>
               <span>Configured</span>
             </div>
           </div>
