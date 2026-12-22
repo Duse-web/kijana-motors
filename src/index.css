@@ -38,29 +38,34 @@ textarea {
   color: inherit;
 }
 
-/* Scroll Progress Bar */
+.app {
+  min-height: 100vh;
+  padding-bottom: 84px;
+}
+
+/* Top scroll progress bar */
 .scroll-progress {
   position: fixed;
   top: 0;
   left: 0;
   height: 3px;
   background: var(--accent);
-  z-index: 60;
-  transition: width 0.06s linear;
+  z-index: 80;
+  pointer-events: none;
 }
 
 /* Header & Logo */
 .nav {
   position: sticky;
   top: 0;
-  z-index: 40;
+  z-index: 50;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 14px 5%;
+  padding: 13px 5%;
   background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(10px);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--line);
 }
 
@@ -69,9 +74,10 @@ textarea {
   align-items: center;
   gap: 10px;
   font-weight: 800;
-  font-size: 1rem;
+  font-size: 0.98rem;
   letter-spacing: 0.08em;
   color: var(--ink);
+  flex-shrink: 0;
 }
 
 .brand-logo {
@@ -84,7 +90,7 @@ textarea {
 .nav-links {
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 18px;
 }
 
 .nav-links a {
@@ -92,6 +98,7 @@ textarea {
   color: var(--muted);
   font-weight: 500;
   font-size: 0.92rem;
+  white-space: nowrap;
 }
 
 .nav-links a:hover {
@@ -103,7 +110,7 @@ textarea {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 10px 18px;
+  padding: 10px 16px;
   border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -111,7 +118,8 @@ textarea {
   font-weight: 600;
   font-size: 0.9rem;
   cursor: pointer;
-  transition: background 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
 }
 
 .btn:hover {
@@ -129,13 +137,13 @@ textarea {
   border-color: var(--accent-hover);
 }
 
-/* Hero / Showcase Card with Ambient Rim Light */
+/* Hero & Showcase Card */
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.1fr);
   gap: 36px;
   align-items: center;
-  padding: 48px 5%;
+  padding: 44px 5% 32px;
   max-width: 1280px;
   margin: 0 auto;
 }
@@ -150,47 +158,50 @@ textarea {
 }
 
 .hero h1 {
-  font-size: clamp(2rem, 4vw, 3.2rem);
-  line-height: 1.1;
+  font-size: clamp(2.05rem, 4vw, 3.2rem);
+  line-height: 1.08;
   margin: 10px 0 14px;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 
 .hero-sub {
   color: var(--muted);
   font-size: 1rem;
   margin: 0 0 24px;
-  max-width: 52ch;
+  max-width: 50ch;
 }
 
 .showcase-card {
   position: relative;
+  isolation: isolate;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 22px;
-  padding: 20px;
-  box-shadow: 0 16px 40px rgba(15, 23, 42, 0.07);
+  padding: 18px;
+  box-shadow: 0 14px 34px rgba(15, 23, 42, 0.06);
 }
 
+/* Subtle studio floor glow matching selected paint */
 .showcase-card::after {
   content: '';
   position: absolute;
-  left: 12%;
-  right: 12%;
-  bottom: -18px;
+  left: 10%;
+  right: 10%;
+  bottom: -16px;
   height: 28px;
   border-radius: 999px;
   background: var(--ambient, #2563eb);
-  opacity: 0.16;
-  filter: blur(22px);
+  opacity: 0.2;
+  filter: blur(20px);
   z-index: -1;
-  transition: background 0.3s ease;
+  transition: background 0.25s ease;
 }
 
 .showcase-top {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   margin-bottom: 12px;
 }
 
@@ -206,7 +217,7 @@ textarea {
 .mini-toggle {
   font-size: 0.76rem;
   font-weight: 600;
-  padding: 5px 10px;
+  padding: 5px 11px;
   border-radius: 8px;
   border: 1px solid var(--line);
   background: var(--surface);
@@ -219,18 +230,21 @@ textarea {
   background: var(--surface-alt);
 }
 
-/* Split-Screen Paint Wipe */
+/* Split-screen paint wipe + hotspots */
 .showcase-img-wrap {
   position: relative;
-  border-radius: 14px;
+  border-radius: 16px;
   overflow: hidden;
   background: var(--surface-alt);
-  height: 260px;
-  margin-bottom: 12px;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 14px;
   user-select: none;
+  touch-action: pan-y;
 }
 
 .showcase-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -240,6 +254,7 @@ textarea {
 .wipe-overlay {
   position: absolute;
   inset: 0;
+  z-index: 2;
   pointer-events: none;
 }
 
@@ -256,12 +271,13 @@ textarea {
   z-index: 4;
   font-size: 0.68rem;
   font-weight: 700;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  padding: 3px 8px;
+  padding: 4px 9px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.9);
   color: var(--ink);
+  border: 1px solid rgba(15, 23, 42, 0.08);
   pointer-events: none;
 }
 
@@ -279,10 +295,10 @@ textarea {
   bottom: 0;
   width: 2px;
   background: #ffffff;
-  box-shadow: 0 0 8px rgba(15, 23, 42, 0.35);
+  box-shadow: 0 0 10px rgba(15, 23, 42, 0.4);
   z-index: 5;
-  pointer-events: none;
   transform: translateX(-50%);
+  pointer-events: none;
 }
 
 .wipe-knob {
@@ -290,19 +306,20 @@ textarea {
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   border-radius: 999px;
   background: #ffffff;
   color: var(--ink);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.25);
 }
 
+/* Invisible range covers the image for drag scrubbing without blocking pins */
 .wipe-range {
   position: absolute;
   inset: 0;
@@ -314,11 +331,11 @@ textarea {
   margin: 0;
 }
 
-/* Interactive Hotspots */
+/* Hotspots sit above wipe-range so clicking a pin always works */
 .hotspot-wrap {
   position: absolute;
   transform: translate(-50%, -50%);
-  z-index: 8;
+  z-index: 9;
 }
 
 .hotspot-pin {
@@ -326,7 +343,7 @@ textarea {
   height: 26px;
   border-radius: 999px;
   border: 2px solid #ffffff;
-  background: rgba(15, 23, 42, 0.82);
+  background: rgba(15, 23, 42, 0.86);
   color: #ffffff;
   font-size: 0.72rem;
   font-weight: 700;
@@ -338,8 +355,8 @@ textarea {
   transition: transform 0.15s ease, background 0.15s ease;
 }
 
-.hotspot-pin.active,
-.hotspot-pin:hover {
+.hotspot-pin:hover,
+.hotspot-pin.active {
   background: var(--accent);
   transform: scale(1.14);
 }
@@ -349,29 +366,33 @@ textarea {
   left: 12px;
   right: 12px;
   bottom: 12px;
-  z-index: 9;
+  z-index: 10;
   padding: 10px 14px;
   border-radius: 12px;
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.96);
   backdrop-filter: blur(8px);
   border: 1px solid var(--line);
-  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.14);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
 }
 
 .hotspot-callout span {
   color: var(--muted);
 }
 
-/* Turntable Scrubber */
+/* Turntable scrubber */
 .turntable-bar {
   display: flex;
   flex-direction: column;
   gap: 8px;
   margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
 }
 
 .angle-pills {
@@ -384,9 +405,9 @@ textarea {
   padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: var(--bg);
+  background: var(--surface);
   color: var(--muted);
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 600;
   cursor: pointer;
 }
@@ -400,12 +421,14 @@ textarea {
 .turntable-slider {
   width: 100%;
   accent-color: var(--ink);
+  cursor: pointer;
 }
 
+/* Paint swatches */
 .swatches {
   display: flex;
   gap: 10px;
-  margin: 10px 0 18px;
+  margin: 10px 0 16px;
 }
 
 .swatch {
@@ -415,16 +438,22 @@ textarea {
   border: 2px solid var(--surface);
   box-shadow: 0 0 0 1px var(--line);
   cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.swatch:hover {
+  transform: scale(1.08);
 }
 
 .swatch.active {
   box-shadow: 0 0 0 2px var(--accent);
 }
 
+/* Hero stats */
 .stat-row {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  gap: 12px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }
@@ -432,19 +461,21 @@ textarea {
 .stat {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .stat strong {
-  font-size: 0.96rem;
+  font-size: 0.92rem;
   color: var(--ink);
+  overflow-wrap: anywhere;
 }
 
 .stat span {
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   color: var(--muted);
 }
 
-/* Sections & Showroom */
+/* Sections */
 .section {
   padding: 40px 5%;
   max-width: 1280px;
@@ -457,7 +488,7 @@ textarea {
   align-items: flex-end;
   flex-wrap: wrap;
   gap: 14px;
-  margin-bottom: 24px;
+  margin-bottom: 22px;
 }
 
 .filters {
@@ -483,9 +514,10 @@ textarea {
   color: #ffffff;
 }
 
+/* Showroom grid & hover parallax/crossfade */
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(265px, 1fr));
   gap: 20px;
 }
 
@@ -498,7 +530,7 @@ textarea {
   border-radius: 16px;
   padding: 16px;
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .card:hover {
@@ -511,22 +543,22 @@ textarea {
   border-radius: 12px;
   overflow: hidden;
   background: var(--surface-alt);
-  height: 185px;
+  aspect-ratio: 16 / 10;
   margin-bottom: 14px;
 }
 
 .card-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
   transform: translate3d(var(--px, 0px), var(--py, 0px), 0) scale(1.04);
-  transition: opacity 0.35s ease, transform 0.2s ease-out;
+  transition: opacity 0.35s ease, transform 0.18s ease-out;
 }
 
 .card-img.secondary {
-  position: absolute;
-  inset: 0;
   opacity: 0;
 }
 
@@ -542,7 +574,7 @@ textarea {
 .card-meta {
   font-size: 0.84rem;
   color: var(--muted);
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
 
 .card-actions {
@@ -551,7 +583,7 @@ textarea {
   gap: 10px;
 }
 
-/* Editorial Bento Showcase */
+/* Bento gallery */
 .bento-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -565,7 +597,7 @@ textarea {
   overflow: hidden;
   border: 1px solid var(--line);
   background: var(--surface);
-  height: 240px;
+  height: 250px;
 }
 
 .bento-card.bento-wide {
@@ -588,7 +620,7 @@ textarea {
   position: absolute;
   inset: auto 0 0 0;
   padding: 18px;
-  background: linear-gradient(transparent, rgba(15, 23, 42, 0.78));
+  background: linear-gradient(transparent, rgba(15, 23, 42, 0.82));
   color: #ffffff;
   display: flex;
   flex-direction: column;
@@ -597,10 +629,10 @@ textarea {
 
 .bento-card figcaption span {
   font-size: 0.84rem;
-  opacity: 0.9;
+  opacity: 0.92;
 }
 
-/* Payment Estimator */
+/* Finance estimator */
 .estimator {
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
@@ -619,6 +651,7 @@ textarea {
 .slider-group label {
   display: flex;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 8px;
   font-size: 0.9rem;
 }
@@ -626,6 +659,7 @@ textarea {
 .slider-group input[type='range'] {
   width: 100%;
   accent-color: var(--accent);
+  cursor: pointer;
 }
 
 .payment-box {
@@ -639,16 +673,17 @@ textarea {
 }
 
 .payment-figure {
-  font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+  font-size: clamp(1.35rem, 2.5vw, 1.95rem);
   font-weight: 800;
   color: var(--ink);
   margin: 8px 0;
+  overflow-wrap: anywhere;
 }
 
 /* Footer */
 .footer {
   text-align: center;
-  padding: 28px 5%;
+  padding: 26px 5%;
   margin-top: 24px;
   border-top: 1px solid var(--line);
   color: var(--muted);
@@ -656,47 +691,47 @@ textarea {
   background: var(--surface);
 }
 
-/* Compare Bar */
+/* Floating compare bar */
 .compare-bar {
   position: fixed;
-  bottom: 20px;
+  bottom: 18px;
   left: 50%;
   transform: translateX(-50%);
-  z-index: 50;
+  z-index: 60;
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 10px 16px;
+  gap: 10px;
+  padding: 10px 14px;
   border-radius: 999px;
   background: var(--surface);
   border: 1px solid var(--line);
-  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.14);
-  font-size: 0.88rem;
+  box-shadow: 0 12px 30px rgba(15, 23, 42, 0.16);
+  font-size: 0.86rem;
   font-weight: 600;
-  white-space: nowrap;
+  max-width: calc(100vw - 24px);
 }
 
 /* Modals */
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 60;
+  z-index: 90;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(15, 23, 42, 0.45);
+  background: rgba(15, 23, 42, 0.48);
   backdrop-filter: blur(4px);
 }
 
 .modal {
   width: 100%;
-  max-width: 540px;
+  max-width: 560px;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 20px;
   padding: 24px;
-  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.18);
+  box-shadow: 0 22px 54px rgba(15, 23, 42, 0.22);
   max-height: 90vh;
   overflow-y: auto;
 }
@@ -705,7 +740,7 @@ textarea {
   width: 100%;
   border-collapse: collapse;
   margin-bottom: 20px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
 .compare-table th,
@@ -717,7 +752,7 @@ textarea {
 
 .compare-table th {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.76rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -743,8 +778,8 @@ textarea {
   background: var(--bg);
 }
 
-/* Mobile Responsive */
-@media (max-width: 860px) {
+/* Mobile adjustments */
+@media (max-width: 900px) {
   .hero,
   .estimator,
   .bento-grid {
@@ -756,12 +791,12 @@ textarea {
   }
 
   .nav {
-    flex-wrap: wrap;
-    padding: 12px 5%;
+    padding: 12px 4%;
+    gap: 10px;
   }
 
   .nav-links {
-    gap: 12px;
+    gap: 10px;
   }
 
   .nav-links a {
@@ -772,11 +807,21 @@ textarea {
     height: 30px;
   }
 
+  .brand {
+    font-size: 0.88rem;
+  }
+
   .stat-row {
     grid-template-columns: 1fr 1fr;
   }
 
   .stat-row .stat:last-child {
     grid-column: 1 / -1;
+  }
+
+  .compare-bar {
+    border-radius: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
   }
 }
