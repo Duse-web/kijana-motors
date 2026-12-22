@@ -49,11 +49,17 @@ select {
 }
 
 .brand {
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
+.brand-logo {
+  height: 36px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
 .nav-links {
   display: flex;
   gap: 24px;
