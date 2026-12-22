@@ -227,18 +227,13 @@ export default function App() {
       <div className="scroll-progress" style={{ width: `${scrollPct}%` }} />
 
       <header className="nav">
-        <a href="#top" className="brand brand-hero-link" aria-label="Kijana Motors Home">
-          <span className="brand-logo-frame">
-            <img
-              src={LOGO_URL}
-              alt="Kijana Motors sports car logo"
-              className="brand-logo"
-            />
-          </span>
-          <span className="brand-copy">
-            <strong>KIJANA MOTORS</strong>
-            <small>Jinja Showroom</small>
-          </span>
+        <a href="#top" className="brand" aria-label="Kijana Motors Home">
+          <img
+            src={LOGO_URL}
+            alt="Kijana Motors Sports Car Logo"
+            className="brand-logo"
+          />
+          <span>KIJANA MOTORS</span>
         </a>
         <nav className="nav-links">
           <a href="#showroom">Showroom</a>
@@ -259,20 +254,13 @@ export default function App() {
       {/* Hero / Live Finish Customizer */}
       <section className="hero">
         <div>
-          <div className="hero-logo-banner">
-            <div className="hero-logo-frame">
-              <img
-                src={LOGO_URL}
-                alt="Kijana Motors official crest"
-                className="hero-logo-img"
-              />
-            </div>
-            <div>
-              <div className="hero-logo-title">Kijana Motors Official Crest</div>
-              <div className="hero-logo-sub">Hover to inspect emblem · UGX Lineup</div>
-            </div>
-          </div>
-
+          <a href="#top" className="logo-stage" aria-label="Kijana Motors emblem">
+            <img
+              src={LOGO_URL}
+              alt="Kijana Motors emblem"
+              className="logo-stage-img"
+            />
+          </a>
           <span className="eyebrow">2027 Lineup Now Open</span>
           <h1>Built for the Future of Mobility.</h1>
           <p className="hero-sub">
@@ -650,7 +638,14 @@ export default function App() {
       </section>
 
       <footer className="footer">
-        © {new Date().getFullYear()} Kijana Motors. All rights reserved.
+        <div className="footer-brand">
+          <img
+            src={LOGO_URL}
+            alt="Kijana Motors logo"
+            className="footer-logo"
+          />
+          <span>© {new Date().getFullYear()} Kijana Motors. All rights reserved.</span>
+        </div>
       </footer>
 
       {/* Floating Compare Bar */}
