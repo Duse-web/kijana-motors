@@ -1,5 +1,7 @@
 import { useState } from 'react';
 
+const LOGO_URL = '/Kijana%20Motors%20Sports%20Car%20Logo.png';
+
 const PAINTS = [
   { name: 'Obsidian Black', hex: '#1e242c', tint: '#4b556355', extra: 0 },
   { name: 'Glacier Silver', hex: '#cbd5e1', tint: '#94a3b855', extra: 3000000 },
@@ -113,7 +115,14 @@ export default function App() {
   return (
     <div className="app">
       <header className="nav">
-        <div className="brand">KIJANA MOTORS</div>
+        <div className="brand">
+          <img
+            src={LOGO_URL}
+            alt="Kijana Motors logo"
+            className="brand-logo"
+          />
+          <span>KIJANA MOTORS</span>
+        </div>
         <nav className="nav-links">
           <a href="#showroom">Showroom</a>
           <a href="#finance">Financing</a>
