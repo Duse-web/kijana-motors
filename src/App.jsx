@@ -223,15 +223,23 @@ export default function App() {
   };
 
   return (
-    <div className="app">
-      {/* Scroll progress indicator */}
+    <div className="app" id="top">
       <div className="scroll-progress" style={{ width: `${scrollPct}%` }} />
 
       <header className="nav">
-        <div className="brand">
-          <img src={LOGO_URL} alt="Kijana Motors logo" className="brand-logo" />
-          <span>KIJANA MOTORS</span>
-        </div>
+        <a href="#top" className="brand brand-hero-link" aria-label="Kijana Motors Home">
+          <span className="brand-logo-frame">
+            <img
+              src={LOGO_URL}
+              alt="Kijana Motors sports car logo"
+              className="brand-logo"
+            />
+          </span>
+          <span className="brand-copy">
+            <strong>KIJANA MOTORS</strong>
+            <small>Jinja Showroom</small>
+          </span>
+        </a>
         <nav className="nav-links">
           <a href="#showroom">Showroom</a>
           <a href="#gallery">Craft</a>
@@ -248,9 +256,23 @@ export default function App() {
         </nav>
       </header>
 
-      {/* Hero / Live Finish Customizer with Ambient Underglow, Turntable, Split Wipe & Hotspots */}
+      {/* Hero / Live Finish Customizer */}
       <section className="hero">
         <div>
+          <div className="hero-logo-banner">
+            <div className="hero-logo-frame">
+              <img
+                src={LOGO_URL}
+                alt="Kijana Motors official crest"
+                className="hero-logo-img"
+              />
+            </div>
+            <div>
+              <div className="hero-logo-title">Kijana Motors Official Crest</div>
+              <div className="hero-logo-sub">Hover to inspect emblem · UGX Lineup</div>
+            </div>
+          </div>
+
           <span className="eyebrow">2027 Lineup Now Open</span>
           <h1>Built for the Future of Mobility.</h1>
           <p className="hero-sub">
@@ -297,9 +319,7 @@ export default function App() {
             </button>
           </div>
 
-          {/* Split-Screen Paint Wipe + Hotspots */}
           <div className="showcase-img-wrap">
-            {/* Base Stock Image */}
             <img
               src={currentAngle.url}
               alt={`${selectedCar.name} ${currentAngle.label}`}
@@ -309,7 +329,6 @@ export default function App() {
               }}
             />
 
-            {/* Right-side Tinted Spec Layer clipped by splitPos */}
             <div
               className="wipe-overlay"
               style={{
@@ -347,7 +366,6 @@ export default function App() {
               aria-label="Compare stock finish and selected paint"
             />
 
-            {/* Hotspot Pins */}
             {showHotspots &&
               angleIndex === 0 &&
               selectedCar.hotspots.map((spot) => (
@@ -380,7 +398,6 @@ export default function App() {
             )}
           </div>
 
-          {/* Turntable / Angle Scrubber */}
           <div className="turntable-bar">
             <div className="angle-pills">
               {selectedCar.angles.map((ang, idx) => (
@@ -463,7 +480,7 @@ export default function App() {
         </div>
       </section>
 
-      {/* Filterable Showroom with Hover Parallax & Dual-Frame Swap */}
+      {/* Filterable Showroom */}
       <section className="section" id="showroom">
         <div className="section-header">
           <div>
