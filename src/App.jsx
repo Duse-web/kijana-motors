@@ -15,49 +15,6 @@ const ADDRESS = 'Your showroom address';
 const HOURS = 'Your opening hours';
 const wa = (text) => `https://wa.me/${PHONE}?text=${encodeURIComponent(text)}`;
 
-const thumb = (id) => `https://encrypted-tbn0.gstatic.com/images?q=tbn:${id}&s=10`;
-const PHOTOS = [
-  'ANd9GcT0ZfVQWPOiCwysvUvu5E2l7LLj6_8LRleHeeZEWGprfQ',
-  'ANd9GcTzJfzgd5q_kieVZmW8hId28JE2CB4tAaAvh82BY9O6fw',
-  'ANd9GcQ_6Vzv4ClPfKmdvSVtBesKmz-Z6Si4UgoGhOYL7BPCzA',
-  'ANd9GcQJON6PGKuqMin1t6CJJlsgQ04NUhCgujroLKu_b_eVxA',
-].map(thumb);
-
-const PAINTS = [
-  { name: 'Obsidian Black', hex: '#1e242c', extra: 0 },
-  { name: 'Glacier Silver', hex: '#94a3b8', extra: 3000000 },
-  { name: 'Kijana Cobalt', hex: '#1d4ed8', extra: 5500000 },
-  { name: 'Crimson Track', hex: '#c81e1e', extra: 8000000 },
-];
-
-const car = (id, name, category, price, power, sprint, range, tag, shots, pins) => ({
-  id, name, category, price, power, sprint, range, tag,
-  angles: ['Front', 'Side', 'Cabin', 'Rear'].map((label, i) => ({ label, url: img(shots[i]) })),
-  pins: pins.map(([x, y, title, desc]) => ({ x, y, title, desc })),
-});
-
-const CARS = [
-  car('stratos', 'Kijana Stratos EV', 'Electric', 203000000, '480 hp', '3.6 s', '580 km', 'Zero emissions',
-    ['1565043666747-69f6646db940', PROFILE, CABIN, REAR],
-    [[26, 58, 'Matrix LEDs', 'Adaptive high beams with a signature daytime strip.'], [54, 36, 'Panoramic roof', 'UV-tinted acoustic glass from front to rear.'], [74, 68, 'Aero wheels', '20-inch forged alloys that cut drag by 6%.']]),
-  car('atlas', 'Kijana Atlas X', 'SUV', 231000000, '420 hp', '4.7 s', '640 km', 'All-wheel drive',
-    ['1771396095734-5c79bd6672d5', '1549399542-7e3f8b79c341', CABIN, '1519641471654-76ce0107ad1b'],
-    [[24, 52, 'Trail optics', 'High-clearance LED fog lights for all weather.'], [52, 34, 'Roof rails', 'Built-in rails rated for touring cargo.'], [76, 66, 'Air suspension', 'Self-levelling dampers for rough tarmac.']]),
-  car('gt', 'Kijana GT Coupe', 'Performance', 288000000, '610 hp', '3.1 s', '510 km', 'Track tuned',
-    ['1570761511122-dd6342842496', '1544636331-e26879cd4d9b', CABIN, REAR],
-    [[28, 60, 'Carbon splitter', 'Front downforce lip shaped in wind tunnels.'], [56, 40, 'Bucket cockpit', 'Alcantara seats with a head-up display.'], [75, 64, 'Ceramic brakes', '6-piston calipers that resist fade.']]),
-  car('pulse', 'Kijana Pulse City', 'Electric', 135000000, '295 hp', '5.4 s', '460 km', 'City optimized',
-    ['1709620435533-56483034bdd4', PROFILE, CABIN, REAR],
-    [[28, 56, 'Tight turning', '9.8 m turning circle for town traffic.'], [54, 38, 'Fast charge', '10–80% in under 28 minutes.'], [72, 66, 'Regen braking', 'One-pedal driving stretches your range.']]),
-];
-CARS.forEach((c, i) => { c.angles[0].url = PHOTOS[i]; });
-
-const DETAILS = [
-  ['Cabin craft', 'Quiet, minimal interior with soft stitched trim.', CABIN],
-  ['Charge and range', 'Thermal management built for warm climates.', '1593941707882-a5bba14938c7'],
-  ['Aero silhouette', 'Flush handles and sculpted lines cut wind noise.', REAR],
-];
-
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;800&display=swap');
 
@@ -144,6 +101,14 @@ th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--bg); }
 .booking label { display: block; margin-bottom: 14px; }
 .booking input, .booking select { display: block; width: 100%; padding: 10px; font: inherit; border: 1px solid var(--muted); }
 
+.cars { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.car { border: 0; padding: 0 0 14px; background: var(--card); color: var(--ink); text-align: left; }
+.car img, .ph { display: block; width: 100%; height: 200px; object-fit: cover; background: #cbd5e1; margin-bottom: 8px; }
+.car b, .car span { display: block; padding: 0 14px; }
+.ph { display: grid; place-items: center; }
+.banner { background: var(--ink); color: #fff; padding: 72px 5vw; }
+.modal .ph, .modal > img { width: 100%; height: 240px; object-fit: cover; }
+
 @media (max-width: 760px) {
   .info { grid-template-columns: 1fr; }
   .row { grid-template-columns: 1fr; padding: 0 0 16px; gap: 10px; }
@@ -155,259 +120,174 @@ th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--bg); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .hero { transition: none; } }
 `;
 
+// Sample stock: change these to the cars you actually have
+const car = (id, wiki, name, year, price, condition, mileage, engine) => ({ id, wiki, name, year, price, condition, mileage, engine, down: price * 0.3 });
+const CARS = [
+  car('vitz', 'Toyota_Vitz', 'Toyota Vitz', 2014, 22000000, 'Foreign used', '78,000 km', '1000 cc petrol'),
+  car('wish', 'Toyota_Wish', 'Toyota Wish', 2012, 32000000, 'Foreign used', '96,000 km', '1800 cc petrol'),
+  car('axio', 'Toyota_Corolla_Axio', 'Toyota Axio', 2016, 35000000, 'Foreign used', '82,000 km', '1500 cc petrol'),
+  car('premio', 'Toyota_Premio', 'Toyota Premio', 2012, 38000000, 'Foreign used', '90,000 km', '1500 cc petrol'),
+  car('noah', 'Toyota_Noah', 'Toyota Noah', 2014, 39000000, 'Locally used', '120,000 km', '2000 cc petrol'),
+  car('forester', 'Subaru_Forester', 'Subaru Forester', 2013, 52000000, 'Foreign used', '88,000 km', '2000 cc petrol'),
+  car('rav4', 'Toyota_RAV4', 'Toyota RAV4', 2013, 62000000, 'Foreign used', '92,000 km', '2000 cc petrol'),
+  car('harrier', 'Toyota_Harrier', 'Toyota Harrier', 2014, 75000000, 'Foreign used', '85,000 km', '2000 cc petrol'),
+];
+
 const PAGES = [['home', 'Home'], ['cars', 'Cars'], ['gallery', 'Gallery'], ['finance', 'Financing'], ['about', 'About'], ['contact', 'Contact'], ['book', 'Book a test drive']];
 const readPage = () => PAGES.find(([id]) => window.location.hash === `#/${id}`)?.[0] || 'home';
 
-const GALLERY = ['Pw2NiCIkG_I', 'SKJeNB4yG7E', 'YYnQnJgwWG8', 'v-gu4tJkTJk', 'QPUugq0ZfmY']
-  .map((id) => `https://unsplash.com/photos/${id}/download?w=1200`)
-  .concat(PHOTOS, [PROFILE, CABIN, REAR, '1544636331-e26879cd4d9b', '1549399542-7e3f8b79c341', '1519641471654-76ce0107ad1b', '1593941707882-a5bba14938c7'].map(img));
+// Loads each model's main photo link from Wikipedia
+function usePhotos() {
+  const [photos, setPhotos] = useState({});
+  useEffect(() => {
+    CARS.forEach((c) => {
+      fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${c.wiki}`)
+        .then((r) => r.json())
+        .then((d) => d.thumbnail && setPhotos((p) => ({ ...p, [c.id]: d.originalimage?.source || d.thumbnail.source })))
+        .catch(() => {});
+    });
+  }, []);
+  return photos;
+}
 
 export default function App() {
   const [page, setPage] = useState(readPage);
+  const [sel, setSel] = useState(CARS[0]);
+  const [open, setOpen] = useState(null);
+  const [deposit, setDeposit] = useState(CARS[0].down);
+  const [months, setMonths] = useState(36);
+  const [apr, setApr] = useState(18);
+  const photos = usePhotos();
+
   useEffect(() => {
-    const change = () => { setPage(readPage()); window.scrollTo(0, 0); };
+    const change = () => { setPage(readPage()); setOpen(null); window.scrollTo(0, 0); };
     window.addEventListener('hashchange', change);
     return () => window.removeEventListener('hashchange', change);
   }, []);
-  const [sel, setSel] = useState(CARS[0]);
-  const [paint, setPaint] = useState(PAINTS[2]);
-  const [angle, setAngle] = useState(0);
-  const [pin, setPin] = useState(null);
-  const [showPins, setShowPins] = useState(true);
-  const [split, setSplit] = useState(50);
-  const [cat, setCat] = useState('All');
-  const [compare, setCompare] = useState([]);
-  const [modal, setModal] = useState(null); // 'compare' | 'booked'
-  const [down, setDown] = useState(37000000);
-  const [months, setMonths] = useState(60);
-  const [apr, setApr] = useState(18);
 
-  const total = sel.price + paint.extra;
-  const rate = apr / 100 / 12;
-  const monthly = ((total - down) * rate) / (1 - (1 + rate) ** -months);
-  const shot = sel.angles[angle];
-  const picked = CARS.filter((c) => compare.includes(c.id));
-
-  const choose = (c) => {
-    setSel(c); setAngle(0); setPin(null);
-    window.location.hash = '#/home';
+  const pick = (id) => { const c = CARS.find((x) => x.id === id); setSel(c); setDeposit(c.down); };
+  const monthly = (price, paid, n) => ((price - paid) * (apr / 1200)) / (1 - (1 + apr / 1200) ** -n);
+  const photo = (c) => photos[c.id]
+    ? <img src={photos[c.id]} alt={c.name} />
+    : <div className="ph">{c.name}</div>;
+  const grid = (list) => (
+    <div className="cars">
+      {list.map((c) => (
+        <button key={c.id} className="car" onClick={() => setOpen(c)}>
+          {photo(c)}
+          <b>{c.name} {c.year}</b>
+          <span>{ugx(c.price)}</span>
+        </button>
+      ))}
+    </div>
+  );
+  const select = (
+    <label>Car
+      <select value={sel.id} onChange={(e) => pick(e.target.value)}>
+        {CARS.map((c) => <option key={c.id} value={c.id}>{c.name} {c.year}</option>)}
+      </select>
+    </label>
+  );
+  const send = (e) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    window.open(wa(`Test drive: ${sel.name} ${sel.year}\nName: ${f.get('name')}\nContact: ${f.get('contact')}\nDate: ${f.get('date')}\nTime: ${f.get('time')}`), '_blank');
   };
-  const toggle = (id) => setCompare((p) => p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-2));
 
   return (
-    <div id="top" style={{ '--paint': paint.hex }}>
+    <div id="top">
       <style>{CSS}</style>
       <header className="nav">
         <a href="#/home" className="brand"><img src={LOGO} alt="" />Kijana Motors</a>
         <nav>
-          {PAGES.slice(0, -1).map(([id, label]) => (
-            <a key={id} href={`#/${id}`} aria-current={page === id ? 'page' : undefined}>{label}</a>
+          {PAGES.map(([id, label]) => (
+            <a key={id} href={`#/${id}`} className={id === 'book' ? 'btn solid' : ''} aria-current={page === id ? 'page' : undefined}>{label}</a>
           ))}
-          <a className="btn solid" href="#/book">Book a test drive</a>
         </nav>
       </header>
 
       {page === 'home' && (
-      <section className="hero">
-        <div className="hero-head">
-          <h1>{sel.name}</h1>
-          <p>{sel.tag}. From {ugx(sel.price)}.</p>
-        </div>
-
-        <div className="stage">
-          <img src={shot.url} alt={`${sel.name}, ${shot.label} view`} referrerPolicy="no-referrer" onError={onError} />
-          <div className="tint" style={{ clipPath: `inset(0 0 0 ${split}%)` }} />
-          <div className="divider" style={{ left: `${split}%` }} />
-          <input className="wipe" type="range" min="0" max="100" value={split}
-            onChange={(e) => setSplit(+e.target.value)} aria-label="Compare stock and selected paint" />
-          {showPins && angle === 0 && sel.pins.map((p) => (
-            <button key={p.title} className="pin" style={{ left: `${p.x}%`, top: `${p.y}%` }}
-              aria-label={p.title} onClick={() => setPin(pin === p ? null : p)}>+</button>
-          ))}
-          {showPins && angle === 0 && pin && <div className="callout"><b>{pin.title}</b>{pin.desc}</div>}
-        </div>
-
-        <div className="controls">
-          <div className="chips">
-            {sel.angles.map((a, i) => (
-              <button key={a.label} className={i === angle ? 'on' : ''} onClick={() => { setAngle(i); setPin(null); }}>{a.label}</button>
-            ))}
-            <button onClick={() => setShowPins(!showPins)}>{showPins ? 'Hide pins' : 'Show pins'}</button>
-          </div>
-          <div className="swatches">
-            {PAINTS.map((p) => (
-              <button key={p.name} title={p.name} aria-label={p.name} className={p === paint ? 'on' : ''}
-                style={{ background: p.hex }} onClick={() => setPaint(p)} />
-            ))}
-            <span>{paint.name}{paint.extra ? `, +${ugx(paint.extra)}` : ', included'}</span>
-          </div>
-        </div>
-
-        <dl className="specs">
-          {[['Power', sel.power], ['0–100 km/h', sel.sprint], ['Range', sel.range], ['Your price', ugx(total)]].map(([k, v]) => (
-            <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
-          ))}
-        </dl>
-      </section>
+        <>
+          <section className="banner">
+            <h1>Your next car, at a fair price</h1>
+            <p>Popular used cars for Ugandan roads.</p>
+            <a className="btn solid" href="#/cars">See all cars</a>
+          </section>
+          <section className="section"><h2>Most affordable</h2>{grid(CARS.slice(0, 4))}</section>
+        </>
       )}
 
       {page === 'cars' && (
-      <section className="section" id="lineup">
-        <h2>Choose your car</h2>
-        <div className="chips">
-          {['All', 'Electric', 'SUV', 'Performance'].map((c) => (
-            <button key={c} className={c === cat ? 'on' : ''} onClick={() => setCat(c)}>{c}</button>
-          ))}
-        </div>
-        {CARS.filter((c) => cat === 'All' || c.category === cat).map((c) => (
-          <article className="row" key={c.id}>
-            <img src={c.angles[0].url} alt={c.name} loading="lazy" referrerPolicy="no-referrer" onError={onError} />
-            <div>
-              <h3>{c.name}</h3>
-              <p>{c.category}, {c.power}, {c.range} range</p>
-            </div>
-            <strong>{ugx(c.price)}</strong>
-            <div className="actions">
-              <button className="btn solid" onClick={() => choose(c)}>Configure</button>
-              <button className="btn" aria-pressed={compare.includes(c.id)} onClick={() => toggle(c.id)}>
-                {compare.includes(c.id) ? 'Selected' : 'Compare'}
-              </button>
-            </div>
-          </article>
-        ))}
-      </section>
-      )}
-
-      {page === 'home' && (
-      <section className="section details" id="details">
-        {DETAILS.map(([title, text, id]) => (
-          <figure key={title}>
-            <img src={img(id)} alt={title} loading="lazy" referrerPolicy="no-referrer" onError={onError} />
-            <figcaption><h3>{title}</h3>{text}</figcaption>
-          </figure>
-        ))}
-      </section>
-      )}
-
-      {page === 'home' && (
-        <section className="finance">
-          <div><h2>Find your next car</h2><p>Compare all four models, or work out your monthly payment.</p></div>
-          <div className="actions">
-            <a className="btn" href="#/cars">See all cars</a>
-            <a className="btn" href="#/finance">Plan payments</a>
-          </div>
-        </section>
+        <section className="section"><h2>Cars for sale</h2><p>Tap a car to see its details.</p>{grid(CARS)}</section>
       )}
 
       {page === 'gallery' && (
-        <section className="section">
-          <h2>Gallery</h2>
-          <div className="gallery">
-            {GALLERY.map((src, i) => <img key={src} src={src} alt={`Car photo ${i + 1}`} loading="lazy" referrerPolicy="no-referrer" onError={(e) => e.currentTarget.remove()} />)}
+        <section className="section"><h2>Gallery</h2><div className="gallery">{CARS.map((c) => <div key={c.id}>{photo(c)}</div>)}</div></section>
+      )}
+
+      {page === 'finance' && (
+        <section className="finance">
+          <div>
+            <h2>Plan your payments</h2>
+            {select}
+            <label>Down payment <b>{ugx(deposit)}</b>
+              <input type="range" min="0" max={sel.price} step="500000" value={deposit} onChange={(e) => setDeposit(+e.target.value)} />
+            </label>
+            <label>Loan term <b>{months} months</b>
+              <input type="range" min="12" max="60" step="12" value={months} onChange={(e) => setMonths(+e.target.value)} />
+            </label>
+            <label>Interest rate <b>{apr}% a year</b>
+              <input type="range" min="5" max="30" step="0.5" value={apr} onChange={(e) => setApr(+e.target.value)} />
+            </label>
           </div>
+          <div><div className="figure">{ugx(monthly(sel.price, deposit, months))}</div><p>per month (estimate)</p></div>
+        </section>
+      )}
+
+      {page === 'about' && (
+        <section className="section"><h2>About Kijana Motors</h2><p>Tell buyers who you are, when you started and why they can trust you.</p></section>
+      )}
+
+      {page === 'contact' && (
+        <section className="section info">
+          <div>
+            <h2>Visit or call us</h2>
+            <p>{ADDRESS}<br />{HOURS}</p>
+            <p><a href={`tel:+${PHONE}`}>{PHONE_SHOWN}</a><br /><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+            <a className="btn solid" href={wa('Hello Kijana Motors')} target="_blank" rel="noreferrer">Chat on WhatsApp</a>
+          </div>
+          <iframe title="Showroom map" src={`https://www.google.com/maps?q=${encodeURIComponent(ADDRESS + ', Uganda')}&output=embed`} />
         </section>
       )}
 
       {page === 'book' && (
         <section className="section booking">
-          <label>Car
-            <select value={sel.id} onChange={(e) => { setSel(CARS.find((c) => c.id === e.target.value)); setAngle(0); setPin(null); }}>
-              {CARS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
-          </label>
-          <form onSubmit={(e) => {
-                e.preventDefault();
-                const f = new FormData(e.currentTarget);
-                window.open(wa(`Test drive request: ${sel.name}\nName: ${f.get('name')}\nContact: ${f.get('contact')}\nDate: ${f.get('date')}\nTime: ${f.get('time')}`), '_blank');
-                setModal('booked');
-              }}>
-                <h2>Test drive the {sel.name}</h2>
-                <label>Full name<input name="name" required /></label>
-                <label>Email or phone<input name="contact" required /></label>
-                <label>Preferred date<input name="date" type="date" required /></label>
-                <label>Preferred time<input name="time" type="time" required /></label>
-                <button className="btn solid">Send on WhatsApp</button>
-              </form>
+          <h2>Book a test drive</h2>
+          {select}
+          <form onSubmit={send}>
+            <label>Full name<input name="name" required /></label>
+            <label>Email or phone<input name="contact" required /></label>
+            <label>Preferred date<input name="date" type="date" required /></label>
+            <label>Preferred time<input name="time" type="time" required /></label>
+            <button className="btn solid">Send on WhatsApp</button>
+          </form>
         </section>
       )}
 
-      {page === 'finance' && (
-      <section className="finance" id="finance">
-        <div>
-          <h2>Plan your payments</h2>
-          <p>{sel.name} in {paint.name}</p>
-          <label>Down payment <b>{ugx(down)}</b>
-            <input type="range" min="0" max="135000000" step="1000000" value={down} onChange={(e) => setDown(+e.target.value)} />
-          </label>
-          <label>Loan term <b>{months} months</b>
-            <input type="range" min="24" max="84" step="12" value={months} onChange={(e) => setMonths(+e.target.value)} />
-          </label>
-          <label>Interest rate <b>{apr}% a year</b>
-            <input type="range" min="5" max="30" step="0.5" value={apr} onChange={(e) => setApr(+e.target.value)} />
-          </label>
-        </div>
-        <div>
-          <div className="figure">{ugx(monthly)}</div>
-          <p>per month. This is an estimate, so confirm the rate with your lender.</p>
-        </div>
-      </section>
-      )}
+      <footer className="nav"><span>© {new Date().getFullYear()} Kijana Motors</span></footer>
 
-      {page === 'about' && (
-      <section className="section info" id="about">
-        <div>
-          <h2>About Kijana Motors</h2>
-          <p>Tell buyers who you are, when you started and why they can trust you.</p>
-        </div>
-        <div>
-          <h2>Before you buy</h2>
-          {['Cars in stock and delivery time', 'Warranty', 'Servicing and spare parts', 'Electric car charging'].map((q) => (
-            <p key={q}><a href={wa(`Hello, I have a question about: ${q}`)} target="_blank" rel="noreferrer">Ask us about: {q.toLowerCase()}</a></p>
-          ))}
-        </div>
-      </section>
-      )}
-
-      {page === 'contact' && (
-      <section className="section info" id="contact">
-        <div>
-          <h2>Visit or call us</h2>
-          <p>{ADDRESS}<br />{HOURS}</p>
-          <p><a href={`tel:+${PHONE}`}>{PHONE_SHOWN}</a><br /><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
-          <a className="btn solid" href={wa('Hello Kijana Motors')} target="_blank" rel="noreferrer">Chat on WhatsApp</a>
-        </div>
-        <iframe title="Showroom map" loading="lazy" src={`https://www.google.com/maps?q=${encodeURIComponent(ADDRESS + ', Uganda')}&output=embed`} />
-      </section>
-      )}
-
-      <footer className="nav">
-        <span className="brand"><img src={LOGO} alt="" />Kijana Motors</span>
-        <span>© {new Date().getFullYear()} All rights reserved.</span>
-      </footer>
-
-      {compare.length > 0 && !modal && (
-        <div className="tray">
-          {compare.length} of 2 selected
-          {compare.length === 2 && <button className="btn solid" onClick={() => setModal('compare')}>View comparison</button>}
-          <button className="btn" onClick={() => setCompare([])}>Clear</button>
-        </div>
-      )}
-
-      {modal && (
-        <div className="backdrop" onClick={() => setModal(null)}>
+      {open && (
+        <div className="backdrop" onClick={() => setOpen(null)}>
           <div className="modal" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()}>
-            {modal === 'compare' && (
-              <>
-                <h2>Comparison</h2>
-                <table><tbody>
-                  {[['Model', 'name'], ['Price', 'price'], ['Power', 'power'], ['0–100 km/h', 'sprint'], ['Range', 'range']].map(([label, key]) => (
-                    <tr key={key}><th>{label}</th>{picked.map((c) => <td key={c.id}>{key === 'price' ? ugx(c.price) : c[key]}</td>)}</tr>
-                  ))}
-                </tbody></table>
-              </>
-            )}
-            {modal === 'booked' && <p>WhatsApp should now be open with your request for the {sel.name}. Press send there to finish.</p>}
-            <button className="btn" onClick={() => setModal(null)}>Close</button>
+            {photo(open)}
+            <h2>{open.name}</h2>
+            <table><tbody>
+              {[['Price', ugx(open.price)], ['Down payment', ugx(open.down)], ['Monthly, 36 months', ugx(monthly(open.price, open.down, 36))], ['Model year', open.year], ['Condition', open.condition], ['Mileage', open.mileage], ['Engine', open.engine], ['Gearbox', 'Automatic']].map(([k, v]) => (
+                <tr key={k}><th>{k}</th><td>{v}</td></tr>
+              ))}
+            </tbody></table>
+            <a className="btn solid" href="#/book" onClick={() => pick(open.id)}>Book a test drive</a>{' '}
+            <button className="btn" onClick={() => setOpen(null)}>Close</button>
           </div>
         </div>
       )}
