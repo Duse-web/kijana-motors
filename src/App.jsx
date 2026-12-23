@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 const LOGO = '/Kijana%20Motors%20Sports%20Car%20Logo.png';
 const img = (id) => `https://images.unsplash.com/photo-${id}?w=1200&auto=format&fit=crop&q=80`;
@@ -136,6 +136,10 @@ th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--bg); }
 .info .btn { display: inline-block; }
 .info iframe { width: 100%; height: 320px; border: 0; }
 
+.nav a[aria-current] { color: var(--sun); }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+.gallery img { width: 100%; height: 240px; object-fit: cover; }
+
 @media (max-width: 760px) {
   .info { grid-template-columns: 1fr; }
   .row { grid-template-columns: 1fr; padding: 0 0 16px; gap: 10px; }
@@ -147,7 +151,20 @@ th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--bg); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .hero { transition: none; } }
 `;
 
+const PAGES = [['home', 'Home'], ['cars', 'Cars'], ['gallery', 'Gallery'], ['finance', 'Financing'], ['about', 'About'], ['contact', 'Contact']];
+const readPage = () => PAGES.find(([id]) => window.location.hash === `#/${id}`)?.[0] || 'home';
+
+const GALLERY = ['Pw2NiCIkG_I', 'SKJeNB4yG7E', 'YYnQnJgwWG8', 'v-gu4tJkTJk', 'QPUugq0ZfmY']
+  .map((id) => `https://unsplash.com/photos/${id}/download?w=1200`)
+  .concat(PHOTOS, [PROFILE, CABIN, REAR, '1544636331-e26879cd4d9b', '1549399542-7e3f8b79c341', '1519641471654-76ce0107ad1b', '1593941707882-a5bba14938c7'].map(img));
+
 export default function App() {
+  const [page, setPage] = useState(readPage);
+  useEffect(() => {
+    const change = () => { setPage(readPage()); window.scrollTo(0, 0); };
+    window.addEventListener('hashchange', change);
+    return () => window.removeEventListener('hashchange', change);
+  }, []);
   const [sel, setSel] = useState(CARS[0]);
   const [paint, setPaint] = useState(PAINTS[2]);
   const [angle, setAngle] = useState(0);
@@ -169,7 +186,7 @@ export default function App() {
 
   const choose = (c) => {
     setSel(c); setAngle(0); setPin(null);
-    document.getElementById('top').scrollIntoView({ behavior: 'smooth' });
+    window.location.hash = '#/home';
   };
   const toggle = (id) => setCompare((p) => p.includes(id) ? p.filter((x) => x !== id) : [...p, id].slice(-2));
 
@@ -177,16 +194,16 @@ export default function App() {
     <div id="top" style={{ '--paint': paint.hex }}>
       <style>{CSS}</style>
       <header className="nav">
-        <a href="#top" className="brand"><img src={LOGO} alt="" />Kijana Motors</a>
+        <a href="#/home" className="brand"><img src={LOGO} alt="" />Kijana Motors</a>
         <nav>
-          <a href="#lineup">Cars</a>
-          <a href="#details">Design</a>
-          <a href="#finance">Financing</a>
-          <a href="#contact">Contact</a>
+          {PAGES.map(([id, label]) => (
+            <a key={id} href={`#/${id}`} aria-current={page === id ? 'page' : undefined}>{label}</a>
+          ))}
           <button className="btn solid" onClick={() => setModal('book')}>Book a test drive</button>
         </nav>
       </header>
 
+      {page === 'home' && (
       <section className="hero">
         <div className="hero-head">
           <h1>{sel.name}</h1>
@@ -194,7 +211,7 @@ export default function App() {
         </div>
 
         <div className="stage">
-          <img src={shot.url} alt={`${sel.name}, ${shot.label} view`} onError={onError} />
+          <img src={shot.url} alt={`${sel.name}, ${shot.label} view`} referrerPolicy="no-referrer" onError={onError} />
           <div className="tint" style={{ clipPath: `inset(0 0 0 ${split}%)` }} />
           <div className="divider" style={{ left: `${split}%` }} />
           <input className="wipe" type="range" min="0" max="100" value={split}
@@ -228,7 +245,9 @@ export default function App() {
           ))}
         </dl>
       </section>
+      )}
 
+      {page === 'cars' && (
       <section className="section" id="lineup">
         <h2>Choose your car</h2>
         <div className="chips">
@@ -238,7 +257,7 @@ export default function App() {
         </div>
         {CARS.filter((c) => cat === 'All' || c.category === cat).map((c) => (
           <article className="row" key={c.id}>
-            <img src={c.angles[0].url} alt={c.name} loading="lazy" onError={onError} />
+            <img src={c.angles[0].url} alt={c.name} loading="lazy" referrerPolicy="no-referrer" onError={onError} />
             <div>
               <h3>{c.name}</h3>
               <p>{c.category}, {c.power}, {c.range} range</p>
@@ -253,16 +272,39 @@ export default function App() {
           </article>
         ))}
       </section>
+      )}
 
+      {page === 'home' && (
       <section className="section details" id="details">
         {DETAILS.map(([title, text, id]) => (
           <figure key={title}>
-            <img src={img(id)} alt={title} loading="lazy" onError={onError} />
+            <img src={img(id)} alt={title} loading="lazy" referrerPolicy="no-referrer" onError={onError} />
             <figcaption><h3>{title}</h3>{text}</figcaption>
           </figure>
         ))}
       </section>
+      )}
 
+      {page === 'home' && (
+        <section className="finance">
+          <div><h2>Find your next car</h2><p>Compare all four models, or work out your monthly payment.</p></div>
+          <div className="actions">
+            <a className="btn" href="#/cars">See all cars</a>
+            <a className="btn" href="#/finance">Plan payments</a>
+          </div>
+        </section>
+      )}
+
+      {page === 'gallery' && (
+        <section className="section">
+          <h2>Gallery</h2>
+          <div className="gallery">
+            {GALLERY.map((src, i) => <img key={src} src={src} alt={`Car photo ${i + 1}`} loading="lazy" referrerPolicy="no-referrer" onError={(e) => e.currentTarget.remove()} />)}
+          </div>
+        </section>
+      )}
+
+      {page === 'finance' && (
       <section className="finance" id="finance">
         <div>
           <h2>Plan your payments</h2>
@@ -282,7 +324,9 @@ export default function App() {
           <p>per month. This is an estimate, so confirm the rate with your lender.</p>
         </div>
       </section>
+      )}
 
+      {page === 'about' && (
       <section className="section info" id="about">
         <div>
           <h2>About Kijana Motors</h2>
@@ -295,7 +339,9 @@ export default function App() {
           ))}
         </div>
       </section>
+      )}
 
+      {page === 'contact' && (
       <section className="section info" id="contact">
         <div>
           <h2>Visit or call us</h2>
@@ -305,6 +351,7 @@ export default function App() {
         </div>
         <iframe title="Showroom map" loading="lazy" src={`https://www.google.com/maps?q=${encodeURIComponent(ADDRESS + ', Uganda')}&output=embed`} />
       </section>
+      )}
 
       <footer className="nav">
         <span className="brand"><img src={LOGO} alt="" />Kijana Motors</span>
