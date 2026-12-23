@@ -127,6 +127,21 @@ summary { cursor: pointer; font-weight: 600; }
 .filters input, .filters select { padding: 10px; font: inherit; }
 .filters label input { display: block; }
 
+.slide { opacity: 0; transition: translate .7s ease, opacity .7s ease, scale .25s, box-shadow .25s; }
+.from-left { translate: -80px 0; }
+.from-right { translate: 80px 0; }
+.slide.in { opacity: 1; translate: 0 0; }
+#top { overflow-x: clip; }
+
+.car, .tiles > *, details, .btn, .nav a { transition: translate .7s ease, opacity .7s ease, scale .25s, box-shadow .25s, background-color .25s, color .25s; }
+.car { overflow: hidden; }
+.car img { transition: transform .4s; }
+.car:hover, .car:focus-visible, .tiles > *:hover { scale: 1.04; box-shadow: 0 14px 30px #0004; }
+.car:hover img { transform: scale(1.12); }
+.tiles > a:hover, details:hover { background: var(--sun); color: var(--ink); }
+.btn:hover { scale: 1.06; box-shadow: 0 6px 16px #0004; }
+.nav nav a:not(.btn):hover { color: var(--sun); }
+
 @media (max-width: 760px) {
   .banner.home { grid-template-columns: 1fr; }
   .info { grid-template-columns: 1fr; }
@@ -257,6 +272,22 @@ function usePhotos() {
   return photos;
 }
 
+// Slides cards in from the left and right as you scroll to them
+function useSlideIn() {
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const watcher = new IntersectionObserver((entries) => entries.forEach((e) => {
+      if (e.isIntersecting) { e.target.classList.add('in'); watcher.unobserve(e.target); }
+    }), { threshold: 0.15 });
+    document.querySelectorAll('.cars > *, .tiles > *, .banner h1, .banner.home > :last-child, details').forEach((el, i) => {
+      if (el.classList.contains('in')) return;
+      el.classList.add('slide', i % 2 ? 'from-right' : 'from-left');
+      watcher.observe(el);
+    });
+    return () => watcher.disconnect();
+  });
+}
+
 export default function App() {
   const [page, setPage] = useState(readPage);
   const [sel, setSel] = useState(CARS[0]);
@@ -266,6 +297,7 @@ export default function App() {
   const [apr, setApr] = useState(18);
   const photos = usePhotos();
   useLogoColours();
+  useSlideIn();
   const [type, setType] = useState('All');
   const [search, setSearch] = useState('');
   const [max, setMax] = useState(160);
