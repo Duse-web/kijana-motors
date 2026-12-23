@@ -7,6 +7,22 @@ const onError = (e) => { e.currentTarget.onerror = null; e.currentTarget.src = F
 const PROFILE = '1552519507-da3b142c6e3d', CABIN = '1503376780353-7e6692767b70', REAR = '1542362567-b07e54358753';
 const ugx = (n) => `UGX ${Math.round(n).toLocaleString('en-UG')}`;
 
+// Replace these with your real details
+const PHONE = '256700000000'; // digits only, starting with 256
+const PHONE_SHOWN = '+256 700 000 000';
+const EMAIL = 'sales@example.com';
+const ADDRESS = 'Your showroom address';
+const HOURS = 'Your opening hours';
+const wa = (text) => `https://wa.me/${PHONE}?text=${encodeURIComponent(text)}`;
+
+const thumb = (id) => `https://encrypted-tbn0.gstatic.com/images?q=tbn:${id}&s=10`;
+const PHOTOS = [
+  'ANd9GcT0ZfVQWPOiCwysvUvu5E2l7LLj6_8LRleHeeZEWGprfQ',
+  'ANd9GcTzJfzgd5q_kieVZmW8hId28JE2CB4tAaAvh82BY9O6fw',
+  'ANd9GcQ_6Vzv4ClPfKmdvSVtBesKmz-Z6Si4UgoGhOYL7BPCzA',
+  'ANd9GcQJON6PGKuqMin1t6CJJlsgQ04NUhCgujroLKu_b_eVxA',
+].map(thumb);
+
 const PAINTS = [
   { name: 'Obsidian Black', hex: '#1e242c', extra: 0 },
   { name: 'Glacier Silver', hex: '#94a3b8', extra: 3000000 },
@@ -34,6 +50,7 @@ const CARS = [
     ['1709620435533-56483034bdd4', PROFILE, CABIN, REAR],
     [[28, 56, 'Tight turning', '9.8 m turning circle for town traffic.'], [54, 38, 'Fast charge', '10–80% in under 28 minutes.'], [72, 66, 'Regen braking', 'One-pedal driving stretches your range.']]),
 ];
+CARS.forEach((c, i) => { c.angles[0].url = PHOTOS[i]; });
 
 const DETAILS = [
   ['Cabin craft', 'Quiet, minimal interior with soft stitched trim.', CABIN],
@@ -114,7 +131,13 @@ button { cursor: pointer; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 18px; }
 th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--bg); }
 
+.info { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.info a:not(.btn) { text-decoration: underline; }
+.info .btn { display: inline-block; }
+.info iframe { width: 100%; height: 320px; border: 0; }
+
 @media (max-width: 760px) {
+  .info { grid-template-columns: 1fr; }
   .row { grid-template-columns: 1fr; padding: 0 0 16px; gap: 10px; }
   .row > :not(img) { padding: 0 16px; }
   .row img { height: 200px; }
@@ -136,9 +159,10 @@ export default function App() {
   const [modal, setModal] = useState(null); // 'compare' | 'book' | 'booked'
   const [down, setDown] = useState(37000000);
   const [months, setMonths] = useState(60);
+  const [apr, setApr] = useState(18);
 
   const total = sel.price + paint.extra;
-  const rate = 0.065 / 12;
+  const rate = apr / 100 / 12;
   const monthly = ((total - down) * rate) / (1 - (1 + rate) ** -months);
   const shot = sel.angles[angle];
   const picked = CARS.filter((c) => compare.includes(c.id));
@@ -158,6 +182,7 @@ export default function App() {
           <a href="#lineup">Cars</a>
           <a href="#details">Design</a>
           <a href="#finance">Financing</a>
+          <a href="#contact">Contact</a>
           <button className="btn solid" onClick={() => setModal('book')}>Book a test drive</button>
         </nav>
       </header>
@@ -248,11 +273,37 @@ export default function App() {
           <label>Loan term <b>{months} months</b>
             <input type="range" min="24" max="84" step="12" value={months} onChange={(e) => setMonths(+e.target.value)} />
           </label>
+          <label>Interest rate <b>{apr}% a year</b>
+            <input type="range" min="5" max="30" step="0.5" value={apr} onChange={(e) => setApr(+e.target.value)} />
+          </label>
         </div>
         <div>
           <div className="figure">{ugx(monthly)}</div>
-          <p>per month, at an illustrative 6.5% APR</p>
+          <p>per month. This is an estimate, so confirm the rate with your lender.</p>
         </div>
+      </section>
+
+      <section className="section info" id="about">
+        <div>
+          <h2>About Kijana Motors</h2>
+          <p>Tell buyers who you are, when you started and why they can trust you.</p>
+        </div>
+        <div>
+          <h2>Before you buy</h2>
+          {['Cars in stock and delivery time', 'Warranty', 'Servicing and spare parts', 'Electric car charging'].map((q) => (
+            <p key={q}><a href={wa(`Hello, I have a question about: ${q}`)} target="_blank" rel="noreferrer">Ask us about: {q.toLowerCase()}</a></p>
+          ))}
+        </div>
+      </section>
+
+      <section className="section info" id="contact">
+        <div>
+          <h2>Visit or call us</h2>
+          <p>{ADDRESS}<br />{HOURS}</p>
+          <p><a href={`tel:+${PHONE}`}>{PHONE_SHOWN}</a><br /><a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
+          <a className="btn solid" href={wa('Hello Kijana Motors')} target="_blank" rel="noreferrer">Chat on WhatsApp</a>
+        </div>
+        <iframe title="Showroom map" loading="lazy" src={`https://www.google.com/maps?q=${encodeURIComponent(ADDRESS + ', Uganda')}&output=embed`} />
       </section>
 
       <footer className="nav">
@@ -282,14 +333,21 @@ export default function App() {
               </>
             )}
             {modal === 'book' && (
-              <form onSubmit={(e) => { e.preventDefault(); setModal('booked'); }}>
+              <form onSubmit={(e) => {
+                e.preventDefault();
+                const f = new FormData(e.currentTarget);
+                window.open(wa(`Test drive request: ${sel.name}\nName: ${f.get('name')}\nContact: ${f.get('contact')}\nDate: ${f.get('date')}\nTime: ${f.get('time')}`), '_blank');
+                setModal('booked');
+              }}>
                 <h2>Test drive the {sel.name}</h2>
-                <label>Full name<input required /></label>
-                <label>Email or phone<input required /></label>
-                <button className="btn solid">Request test drive</button>
+                <label>Full name<input name="name" required /></label>
+                <label>Email or phone<input name="contact" required /></label>
+                <label>Preferred date<input name="date" type="date" required /></label>
+                <label>Preferred time<input name="time" type="time" required /></label>
+                <button className="btn solid">Send on WhatsApp</button>
               </form>
             )}
-            {modal === 'booked' && <p>Test drive requested for the {sel.name}. A Kijana Motors specialist will contact you.</p>}
+            {modal === 'booked' && <p>WhatsApp should now be open with your request for the {sel.name}. Press send there to finish.</p>}
             <button className="btn" onClick={() => setModal(null)}>Close</button>
           </div>
         </div>
