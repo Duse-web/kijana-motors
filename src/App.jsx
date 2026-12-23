@@ -18,7 +18,7 @@ const wa = (text) => `https://wa.me/${PHONE}?text=${encodeURIComponent(text)}`;
 const CSS = `
 @import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;800&display=swap');
 
-:root { --ink: #101820; --bg: #e9edf0; --card: #fff; --muted: #52606d; --sun: #ffc400; }
+:root { --brand: #1d4ed8; --ink: #101820; --bg: #e9edf0; --card: #fff; --muted: #52606d; --sun: #ffc400; }
 * { box-sizing: border-box; }
 #root { width: 100%; max-width: none; margin: 0; padding: 0; text-align: left; border: 0; display: block; }
 html { scroll-behavior: smooth; }
@@ -109,7 +109,26 @@ th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--bg); }
 .banner { background: var(--ink); color: #fff; padding: 72px 5vw; }
 .modal .ph, .modal > img { width: 100%; height: 240px; object-fit: cover; }
 
+.banner { background: linear-gradient(120deg, var(--ink), color-mix(in srgb, var(--brand) 75%, black)); }
+.banner h1 { max-width: 14ch; }
+.banner.home { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 32px; }
+.banner.home img, .banner.home .ph { width: 100%; height: 360px; object-fit: cover; border-bottom: 8px solid var(--sun); color: var(--ink); }
+h2 { color: color-mix(in srgb, var(--brand) 80%, black); }
+.finance h2 { color: var(--ink); }
+.band { background: var(--brand); color: #fff; text-shadow: 0 1px 2px #0008; }
+.band h2 { color: #fff; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.tiles > * { background: var(--card); color: var(--ink); text-shadow: none; padding: 20px; border-top: 6px solid var(--brand); }
+.car { border-bottom: 5px solid var(--brand); }
+.car span { font-weight: 600; color: color-mix(in srgb, var(--brand) 80%, black); }
+details { background: var(--card); padding: 14px 18px; margin-bottom: 8px; }
+summary { cursor: pointer; font-weight: 600; }
+.filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.filters input, .filters select { padding: 10px; font: inherit; }
+.filters label input { display: block; }
+
 @media (max-width: 760px) {
+  .banner.home { grid-template-columns: 1fr; }
   .info { grid-template-columns: 1fr; }
   .row { grid-template-columns: 1fr; padding: 0 0 16px; gap: 10px; }
   .row > :not(img) { padding: 0 16px; }
@@ -121,17 +140,105 @@ th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--bg); }
 `;
 
 // Sample stock: change these to the cars you actually have
-const car = (id, wiki, name, year, price, condition, mileage, engine) => ({ id, wiki, name, year, price, condition, mileage, engine, down: price * 0.3 });
-const CARS = [
-  car('vitz', 'Toyota_Vitz', 'Toyota Vitz', 2014, 22000000, 'Foreign used', '78,000 km', '1000 cc petrol'),
-  car('wish', 'Toyota_Wish', 'Toyota Wish', 2012, 32000000, 'Foreign used', '96,000 km', '1800 cc petrol'),
-  car('axio', 'Toyota_Corolla_Axio', 'Toyota Axio', 2016, 35000000, 'Foreign used', '82,000 km', '1500 cc petrol'),
-  car('premio', 'Toyota_Premio', 'Toyota Premio', 2012, 38000000, 'Foreign used', '90,000 km', '1500 cc petrol'),
-  car('noah', 'Toyota_Noah', 'Toyota Noah', 2014, 39000000, 'Locally used', '120,000 km', '2000 cc petrol'),
-  car('forester', 'Subaru_Forester', 'Subaru Forester', 2013, 52000000, 'Foreign used', '88,000 km', '2000 cc petrol'),
-  car('rav4', 'Toyota_RAV4', 'Toyota RAV4', 2013, 62000000, 'Foreign used', '92,000 km', '2000 cc petrol'),
-  car('harrier', 'Toyota_Harrier', 'Toyota Harrier', 2014, 75000000, 'Foreign used', '85,000 km', '2000 cc petrol'),
-];
+// name|year|price in millions|type|engine cc. Sample prices: change to your real stock.
+const CARS = `Toyota Vitz|2014|22|Hatchback|1000
+Toyota Passo|2014|20|Hatchback|1000
+Toyota IST|2010|24|Hatchback|1500
+Toyota Ractis|2012|25|Hatchback|1300
+Toyota Raum|2008|19|Hatchback|1500
+Toyota Spacio|2006|21|Hatchback|1500
+Toyota Runx|2005|20|Hatchback|1500
+Toyota Auris|2012|33|Hatchback|1500
+Honda Fit|2013|27|Hatchback|1300
+Nissan Note|2013|25|Hatchback|1200
+Mazda Demio|2014|27|Hatchback|1300
+Suzuki Swift|2013|26|Hatchback|1200
+Volkswagen Golf|2013|40|Hatchback|1400
+Toyota Premio|2012|38|Sedan|1500
+Toyota Allion|2012|37|Sedan|1500
+Toyota Corolla|2013|35|Sedan|1500
+Toyota Mark X|2011|40|Sedan|2500
+Toyota Crown|2010|45|Sedan|2500
+Toyota Camry|2012|48|Sedan|2400
+Toyota Belta|2009|23|Sedan|1300
+Mazda Axela|2014|36|Sedan|1500
+Subaru Legacy|2012|40|Sedan|2000
+Mercedes-Benz C-Class|2012|60|Sedan|1800
+BMW 3 Series|2012|58|Sedan|2000
+Toyota Fielder|2013|34|Wagon|1500
+Toyota Probox|2012|24|Wagon|1500
+Toyota Succeed|2012|25|Wagon|1500
+Subaru Outback|2012|50|Wagon|2500
+Toyota Wish|2012|32|Van|1800
+Toyota Noah|2014|39|Van|2000
+Toyota Voxy|2014|40|Van|2000
+Toyota Sienta|2013|29|Van|1500
+Toyota Ipsum|2007|24|Van|2400
+Toyota Alphard|2012|60|Van|2400
+Toyota HiAce|2012|65|Van|2700
+Nissan Serena|2013|36|Van|2000
+Honda Stepwgn|2012|35|Van|2000
+Toyota RAV4|2013|62|SUV|2000
+Toyota Harrier|2014|75|SUV|2000
+Toyota Kluger|2009|48|SUV|2400
+Toyota Vanguard|2010|52|SUV|2400
+Toyota Rush|2011|38|SUV|1500
+Toyota Fortuner|2012|90|SUV|2700
+Toyota Land Cruiser Prado|2012|120|SUV|2700
+Toyota Land Cruiser|2010|160|SUV|4500
+Nissan X-Trail|2013|50|SUV|2000
+Nissan Dualis|2011|38|SUV|2000
+Nissan Patrol|2010|110|SUV|3000
+Honda CR-V|2012|55|SUV|2000
+Mazda CX-5|2013|55|SUV|2000
+Subaru Forester|2013|52|SUV|2000
+Suzuki Escudo|2011|36|SUV|2000
+Mitsubishi Outlander|2012|42|SUV|2000
+Mitsubishi Pajero|2011|75|SUV|3000
+Volkswagen Tiguan|2012|48|SUV|1400
+Toyota Hilux|2012|85|Pickup|2500
+Isuzu D-Max|2013|75|Pickup|2500
+Ford Ranger|2013|80|Pickup|2200
+Nissan Navara|2012|65|Pickup|2500
+Mitsubishi Triton|2012|60|Pickup|2500`.split('\n').map((line) => {
+  const [name, year, m, type, cc] = line.split('|');
+  const price = m * 1000000;
+  return { id: name, name, year, type, price, down: price * 0.3, engine: `${cc} cc`, condition: 'Foreign used', mileage: 'Check on viewing' };
+});
+
+const TYPES = ['Hatchback', 'Sedan', 'Wagon', 'Van', 'SUV', 'Pickup'];
+const STEPS = [['Pick a car', 'Filter by type and price, then open a photo for details.'], ['See it in person', 'Book a viewing and test drive at a time that suits you.'], ['Check the papers', 'Confirm the logbook, number plate and tax status before paying.'], ['Pay and drive', 'Agree the price, sign a sale agreement and transfer ownership.']];
+const CHECKS = [['Body', 'Look for uneven paint, rust and mismatched panel gaps.'], ['Engine', 'Start it cold and watch for smoke, leaks and odd noises.'], ['Drive', 'Test the brakes, steering and gear changes on a rough road.'], ['Papers', 'Match the chassis number to the logbook.']];
+const FAQ = [['Can I pay in instalments?', 'Ask us which payment plans are available for the car you like.'], ['How much is the down payment?', 'This site estimates 30%. The actual amount depends on the seller or lender.'], ['Can I bring my mechanic?', 'Ask when you book, and we will arrange a suitable time.'], ['What should I bring to a test drive?', 'Your driving permit and national ID.']];
+
+const Cards = ({ items }) => <div className="tiles">{items.map(([t, d]) => <div key={t}><h3>{t}</h3><p>{d}</p></div>)}</div>;
+const Faq = () => <section className="section"><h2>Common questions</h2>{FAQ.map(([q, a]) => <details key={q}><summary>{q}</summary><p>{a}</p></details>)}</section>;
+const Banner = ({ title, text }) => <section className="banner"><h1>{title}</h1><p>{text}</p></section>;
+
+// Takes the two strongest colours from your logo and uses them across the site
+function useLogoColours() {
+  useEffect(() => {
+    const logo = new Image();
+    logo.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = c.height = 60;
+      const g = c.getContext('2d');
+      g.drawImage(logo, 0, 0, 60, 60);
+      const d = g.getImageData(0, 0, 60, 60).data, found = {};
+      for (let i = 0; i < d.length; i += 4) {
+        const [r, gr, b, a] = d.slice(i, i + 4);
+        if (a < 200 || Math.max(r, gr, b) - Math.min(r, gr, b) < 60) continue;
+        const key = [r, gr, b].map((v) => Math.round(v / 85) * 85).join();
+        found[key] = (found[key] || 0) + 1;
+      }
+      const [a, b] = Object.entries(found).sort((x, y) => y[1] - x[1]).map(([k]) => `rgb(${k})`);
+      const root = document.documentElement.style;
+      if (a) root.setProperty('--brand', a);
+      if (b) root.setProperty('--sun', `color-mix(in srgb, ${b} 70%, white)`);
+    };
+    logo.src = LOGO;
+  }, []);
+}
 
 const PAGES = [['home', 'Home'], ['cars', 'Cars'], ['gallery', 'Gallery'], ['finance', 'Financing'], ['about', 'About'], ['contact', 'Contact'], ['book', 'Book a test drive']];
 const readPage = () => PAGES.find(([id]) => window.location.hash === `#/${id}`)?.[0] || 'home';
@@ -141,9 +248,9 @@ function usePhotos() {
   const [photos, setPhotos] = useState({});
   useEffect(() => {
     CARS.forEach((c) => {
-      fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${c.wiki}`)
+      fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(c.name.replaceAll(' ', '_'))}`)
         .then((r) => r.json())
-        .then((d) => d.thumbnail && setPhotos((p) => ({ ...p, [c.id]: d.originalimage?.source || d.thumbnail.source })))
+        .then((d) => d.thumbnail && setPhotos((p) => ({ ...p, [c.id]: d.thumbnail.source.replace(/\/\d+px-/, '/500px-') })))
         .catch(() => {});
     });
   }, []);
@@ -158,6 +265,10 @@ export default function App() {
   const [months, setMonths] = useState(36);
   const [apr, setApr] = useState(18);
   const photos = usePhotos();
+  useLogoColours();
+  const [type, setType] = useState('All');
+  const [search, setSearch] = useState('');
+  const [max, setMax] = useState(160);
 
   useEffect(() => {
     const change = () => { setPage(readPage()); setOpen(null); window.scrollTo(0, 0); };
@@ -168,7 +279,7 @@ export default function App() {
   const pick = (id) => { const c = CARS.find((x) => x.id === id); setSel(c); setDeposit(c.down); };
   const monthly = (price, paid, n) => ((price - paid) * (apr / 1200)) / (1 - (1 + apr / 1200) ** -n);
   const photo = (c) => photos[c.id]
-    ? <img src={photos[c.id]} alt={c.name} />
+    ? <img src={photos[c.id]} alt={c.name} loading="lazy" />
     : <div className="ph">{c.name}</div>;
   const grid = (list) => (
     <div className="cars">
@@ -181,6 +292,7 @@ export default function App() {
       ))}
     </div>
   );
+  const results = CARS.filter((c) => (type === 'All' || c.type === type) && c.price <= max * 1000000 && c.name.toLowerCase().includes(search.toLowerCase())).sort((a, b) => a.price - b.price);
   const select = (
     <label>Car
       <select value={sel.id} onChange={(e) => pick(e.target.value)}>
@@ -208,24 +320,56 @@ export default function App() {
 
       {page === 'home' && (
         <>
-          <section className="banner">
-            <h1>Your next car, at a fair price</h1>
-            <p>Popular used cars for Ugandan roads.</p>
-            <a className="btn solid" href="#/cars">See all cars</a>
+          <section className="banner home">
+            <div>
+              <h1>Your next car, at a fair price</h1>
+              <p>{CARS.length} popular models for Ugandan roads, from small city cars to pickups.</p>
+              <a className="btn solid" href="#/cars">Browse cars</a> <a className="btn" href="#/book">Book a test drive</a>
+            </div>
+            {photo(CARS.find((c) => c.name === 'Toyota Harrier'))}
           </section>
-          <section className="section"><h2>Most affordable</h2>{grid(CARS.slice(0, 4))}</section>
+          <section className="section">
+            <h2>Shop by body type</h2>
+            <div className="tiles">
+              {TYPES.map((t) => (
+                <a key={t} href="#/cars" onClick={() => setType(t)}><h3>{t}</h3><p>{CARS.filter((c) => c.type === t).length} models</p></a>
+              ))}
+            </div>
+          </section>
+          <section className="section"><h2>Easy on the pocket</h2>{grid([...CARS].sort((a, b) => a.price - b.price).slice(0, 8))}</section>
+          <section className="section band"><h2>How buying works</h2><Cards items={STEPS} /></section>
+          <section className="section"><h2>Family favourites</h2>{grid(CARS.filter((c) => c.type === 'SUV').slice(0, 4))}</section>
+          <Faq />
         </>
       )}
 
       {page === 'cars' && (
-        <section className="section"><h2>Cars for sale</h2><p>Tap a car to see its details.</p>{grid(CARS)}</section>
+        <>
+          <Banner title="Cars for sale" text="Search, filter, then tap a photo for the full details." />
+          <section className="section">
+            <div className="filters">
+              <input placeholder="Search model" aria-label="Search model" value={search} onChange={(e) => setSearch(e.target.value)} />
+              <select aria-label="Body type" value={type} onChange={(e) => setType(e.target.value)}>
+                {['All', ...TYPES].map((t) => <option key={t}>{t}</option>)}
+              </select>
+              <label>Up to {ugx(max * 1000000)}<input type="range" min="20" max="160" step="5" value={max} onChange={(e) => setMax(+e.target.value)} /></label>
+            </div>
+            <p>{results.length} cars, cheapest first</p>
+            {results.length ? grid(results) : <p>No cars match. Raise the price limit or clear the search.</p>}
+          </section>
+        </>
       )}
 
       {page === 'gallery' && (
-        <section className="section"><h2>Gallery</h2><div className="gallery">{CARS.map((c) => <div key={c.id}>{photo(c)}</div>)}</div></section>
+        <>
+          <Banner title="Gallery" text="Browse by body type. Tap any photo for details." />
+          {TYPES.map((t) => <section className="section" key={t}><h2>{t}</h2>{grid(CARS.filter((c) => c.type === t))}</section>)}
+        </>
       )}
 
       {page === 'finance' && (
+        <>
+        <Banner title="Financing" text="Work out what a car will cost you each month." />
         <section className="finance">
           <div>
             <h2>Plan your payments</h2>
@@ -240,15 +384,24 @@ export default function App() {
               <input type="range" min="5" max="30" step="0.5" value={apr} onChange={(e) => setApr(+e.target.value)} />
             </label>
           </div>
-          <div><div className="figure">{ugx(monthly(sel.price, deposit, months))}</div><p>per month (estimate)</p></div>
+          <div><div className="figure">{ugx(monthly(sel.price, deposit, months))}</div><p>per month (estimate)</p>
+            <p>Loan amount: {ugx(sel.price - deposit)}<br />Total interest: {ugx(monthly(sel.price, deposit, months) * months - (sel.price - deposit))}<br />Total you pay: {ugx(deposit + monthly(sel.price, deposit, months) * months)}</p></div>
         </section>
+        <section className="section"><h2>What lenders may ask for</h2><Cards items={[['Identity', 'National ID and passport photos.'], ['Income', 'Payslips or business records.'], ['Bank history', 'Recent bank or mobile money statements.'], ['Residence', 'Proof of where you live or work.']]} /></section>
+        </>
       )}
 
       {page === 'about' && (
-        <section className="section"><h2>About Kijana Motors</h2><p>Tell buyers who you are, when you started and why they can trust you.</p></section>
+        <>
+          <Banner title="About Kijana Motors" text="Tell buyers who you are, when you started and why they can trust you." />
+          <section className="section"><h2>What to check before you buy</h2><Cards items={CHECKS} /></section>
+          <section className="section band"><h2>How buying works</h2><Cards items={STEPS} /></section>
+        </>
       )}
 
       {page === 'contact' && (
+        <>
+        <Banner title="Contact us" text="Call, chat, email or visit." />
         <section className="section info">
           <div>
             <h2>Visit or call us</h2>
@@ -258,9 +411,20 @@ export default function App() {
           </div>
           <iframe title="Showroom map" src={`https://www.google.com/maps?q=${encodeURIComponent(ADDRESS + ', Uganda')}&output=embed`} />
         </section>
+        <section className="section booking">
+          <h2>Send a message</h2>
+          <form onSubmit={(e) => { e.preventDefault(); window.open(wa(new FormData(e.currentTarget).get('msg')), '_blank'); }}>
+            <label>Your message<input name="msg" required /></label>
+            <button className="btn solid">Send on WhatsApp</button>
+          </form>
+        </section>
+        <Faq />
+        </>
       )}
 
       {page === 'book' && (
+        <>
+        <Banner title="Book a test drive" text="Choose a car and a time. Bring your driving permit." />
         <section className="section booking">
           <h2>Book a test drive</h2>
           {select}
@@ -272,6 +436,8 @@ export default function App() {
             <button className="btn solid">Send on WhatsApp</button>
           </form>
         </section>
+        <section className="section"><h2>On the day, check</h2><Cards items={CHECKS} /></section>
+        </>
       )}
 
       <footer className="nav"><span>© {new Date().getFullYear()} Kijana Motors</span></footer>
