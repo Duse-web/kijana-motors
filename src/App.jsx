@@ -140,6 +140,10 @@ th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--bg); }
 .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
 .gallery img { width: 100%; height: 240px; object-fit: cover; }
 
+.booking { max-width: 640px; margin: 0 auto; }
+.booking label { display: block; margin-bottom: 14px; }
+.booking input, .booking select { display: block; width: 100%; padding: 10px; font: inherit; border: 1px solid var(--muted); }
+
 @media (max-width: 760px) {
   .info { grid-template-columns: 1fr; }
   .row { grid-template-columns: 1fr; padding: 0 0 16px; gap: 10px; }
@@ -151,7 +155,7 @@ th, td { padding: 8px; text-align: left; border-bottom: 1px solid var(--bg); }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .hero { transition: none; } }
 `;
 
-const PAGES = [['home', 'Home'], ['cars', 'Cars'], ['gallery', 'Gallery'], ['finance', 'Financing'], ['about', 'About'], ['contact', 'Contact']];
+const PAGES = [['home', 'Home'], ['cars', 'Cars'], ['gallery', 'Gallery'], ['finance', 'Financing'], ['about', 'About'], ['contact', 'Contact'], ['book', 'Book a test drive']];
 const readPage = () => PAGES.find(([id]) => window.location.hash === `#/${id}`)?.[0] || 'home';
 
 const GALLERY = ['Pw2NiCIkG_I', 'SKJeNB4yG7E', 'YYnQnJgwWG8', 'v-gu4tJkTJk', 'QPUugq0ZfmY']
@@ -173,7 +177,7 @@ export default function App() {
   const [split, setSplit] = useState(50);
   const [cat, setCat] = useState('All');
   const [compare, setCompare] = useState([]);
-  const [modal, setModal] = useState(null); // 'compare' | 'book' | 'booked'
+  const [modal, setModal] = useState(null); // 'compare' | 'booked'
   const [down, setDown] = useState(37000000);
   const [months, setMonths] = useState(60);
   const [apr, setApr] = useState(18);
@@ -196,10 +200,10 @@ export default function App() {
       <header className="nav">
         <a href="#/home" className="brand"><img src={LOGO} alt="" />Kijana Motors</a>
         <nav>
-          {PAGES.map(([id, label]) => (
+          {PAGES.slice(0, -1).map(([id, label]) => (
             <a key={id} href={`#/${id}`} aria-current={page === id ? 'page' : undefined}>{label}</a>
           ))}
-          <button className="btn solid" onClick={() => setModal('book')}>Book a test drive</button>
+          <a className="btn solid" href="#/book">Book a test drive</a>
         </nav>
       </header>
 
@@ -304,6 +308,29 @@ export default function App() {
         </section>
       )}
 
+      {page === 'book' && (
+        <section className="section booking">
+          <label>Car
+            <select value={sel.id} onChange={(e) => { setSel(CARS.find((c) => c.id === e.target.value)); setAngle(0); setPin(null); }}>
+              {CARS.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            </select>
+          </label>
+          <form onSubmit={(e) => {
+                e.preventDefault();
+                const f = new FormData(e.currentTarget);
+                window.open(wa(`Test drive request: ${sel.name}\nName: ${f.get('name')}\nContact: ${f.get('contact')}\nDate: ${f.get('date')}\nTime: ${f.get('time')}`), '_blank');
+                setModal('booked');
+              }}>
+                <h2>Test drive the {sel.name}</h2>
+                <label>Full name<input name="name" required /></label>
+                <label>Email or phone<input name="contact" required /></label>
+                <label>Preferred date<input name="date" type="date" required /></label>
+                <label>Preferred time<input name="time" type="time" required /></label>
+                <button className="btn solid">Send on WhatsApp</button>
+              </form>
+        </section>
+      )}
+
       {page === 'finance' && (
       <section className="finance" id="finance">
         <div>
@@ -378,21 +405,6 @@ export default function App() {
                   ))}
                 </tbody></table>
               </>
-            )}
-            {modal === 'book' && (
-              <form onSubmit={(e) => {
-                e.preventDefault();
-                const f = new FormData(e.currentTarget);
-                window.open(wa(`Test drive request: ${sel.name}\nName: ${f.get('name')}\nContact: ${f.get('contact')}\nDate: ${f.get('date')}\nTime: ${f.get('time')}`), '_blank');
-                setModal('booked');
-              }}>
-                <h2>Test drive the {sel.name}</h2>
-                <label>Full name<input name="name" required /></label>
-                <label>Email or phone<input name="contact" required /></label>
-                <label>Preferred date<input name="date" type="date" required /></label>
-                <label>Preferred time<input name="time" type="time" required /></label>
-                <button className="btn solid">Send on WhatsApp</button>
-              </form>
             )}
             {modal === 'booked' && <p>WhatsApp should now be open with your request for the {sel.name}. Press send there to finish.</p>}
             <button className="btn" onClick={() => setModal(null)}>Close</button>
